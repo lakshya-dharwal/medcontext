@@ -1,0 +1,39 @@
+"""Selective re-evaluation of a stale decision: re-run only the agent that produced it."""
+from __future__ import annotations
+
+from app.agents.registry import AGENTS
+from app.decisions.dependencies import get_decision
+from app.graph.repository import now_iso
+
+
+class CannotRevalidate(Exception):
+    pass
+
+
+def revalidate(graph, decision_id: str) -> dict:
+    old = get_decision(graph, decision_id)
+    if not old:
+        raise CannotRevalidate("not_found")
+    if old["status"] not in ("STALE", "PENDING_REVIEW", "DRAFT"):
+        raise CannotRevalidate(f"decision is {old['status']}")
+    agent = AGENTS.get(old["agent_id"])
+    if not agent:
+        raise CannotRevalidate("external agent: re-run it against /v1/context/retrieve and POST a new decision")
+    # Upstream decisions that were themselves superseded point to their newest version.
+    upstream = []
+    for u in old["depends_on_decisions"]:
+        cur = u
+        while True:
+            nxt = get_decision(graph, cur).get("superseded_by")
+            if not nxt:
+                break
+            cur = nxt
+        upstream.append(cur)
+    result = agent.run(graph, old["patient_id"], depends_on_decisions=upstream, version=old["version"] + 1,
+                       lineage_id=old.get("lineage_id") or old["id"])
+    new_id = result["decision"]["id"]
+    graph.run("""MATCH (n:Decision {id:$new}), (o:Decision {id:$old})
+                 SET o.status='SUPERSEDED', o.updated_at=$now
+                 CREATE (n)-[:SUPERSEDES]->(o)""", {"new": new_id, "old": decision_id, "now": now_iso()})
+    return {"previous": get_decision(graph, decision_id), "decision": get_decision(graph, new_id),
+            "context": result["context"]}
