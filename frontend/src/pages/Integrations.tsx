@@ -42,7 +42,7 @@ export default function Integrations() {
           <div key={c.source_system} className="card p-4">
             <div className="flex items-start justify-between gap-2">
               <div className="font-semibold text-[14px]">{c.label}</div>
-              <span className={cx('w-2 h-2 rounded-full mt-1.5', c.health.ok ? 'bg-emerald-500' : 'bg-brand-500')} />
+              <span className={cx('w-2 h-2 rounded-full mt-1.5', c.health.ok ? 'bg-ok' : 'bg-brand-500')} />
             </div>
             <div className="mt-2 flex gap-1 flex-wrap">{c.simulated ? <Badge tone="warn" mono>simulated</Badge> : <Badge tone="ok" mono>live</Badge>}<Badge mono>{c.health.mode}</Badge></div>
             <p className="text-ink-3 mt-2 leading-relaxed text-[12.5px]">{c.health.detail}</p>
@@ -53,19 +53,19 @@ export default function Integrations() {
       </div>
       <div className="grid lg:grid-cols-[1.4fr_1fr] gap-3">
         <div className="card">
-          <div className="card-h"><span className="card-t">REST API · /v1</span><a className="link text-[12px]" href="http://localhost:8000/docs" target="_blank">OpenAPI docs</a></div>
+          <div className="card-h"><span className="card-t">REST API · /v1</span><a className="link-muted text-[12px]" href="http://localhost:8000/docs" target="_blank">OpenAPI docs</a></div>
           <table className="tbl w-full"><tbody>
-            {ENDPOINTS.map(([m, p, d]) => <tr key={p + m}><td className="w-14"><span className={cx('code text-[10.5px] font-semibold', m === 'GET' ? 'text-sky-700' : 'text-brand-600')}>{m}</span></td><td className="code">{p}</td><td className="text-ink-3">{d}</td></tr>)}
+            {ENDPOINTS.map(([m, p, d]) => <tr key={p + m}><td className="w-14"><span className={cx('code text-[10.5px] font-semibold', m === 'GET' ? 'text-info' : 'text-brand-600')}>{m}</span></td><td className="code">{p}</td><td className="text-ink-3">{d}</td></tr>)}
           </tbody></table>
         </div>
         <div className="space-y-3">
           <div className="card">
-            <div className="card-h"><div className="flex items-center gap-2"><UserX size={15} className="text-amber-600" /><span className="card-t">Identity review queue</span></div><Badge tone="warn">{rev.data?.length ?? 0}</Badge></div>
+            <div className="card-h"><div className="flex items-center gap-2"><UserX size={15} className="text-warn" /><span className="card-t">Identity review queue</span></div><Badge tone="warn">{rev.data?.length ?? 0}</Badge></div>
             <div className="divide-y divide-line">
               {(rev.data ?? []).map(r => (
                 <div key={r.id} className="px-4 py-3">
                   <div className="font-medium">{r.payload.name ?? r.payload.identifier ?? 'Unknown'} <span className="text-ink-3 font-normal">· {r.payload.resource_type} from {r.payload.source_system}</span></div>
-                  <div className="text-[12px] text-amber-800 mt-0.5">{r.reason}</div>
+                  <div className="text-[12px] text-warn mt-0.5">{r.reason}</div>
                   {r.payload.candidates?.map((c: any) => <div key={c.patient_id} className="text-[12px] text-ink-3 mt-0.5">Possible match: {c.name} ({c.patient_id}) · similarity {c.similarity}. Not merged.</div>)}
                 </div>
               ))}
@@ -73,7 +73,7 @@ export default function Integrations() {
           </div>
           <div className="card">
             <div className="card-h"><span className="card-t">MCP tools</span><Badge mono>stdio</Badge></div>
-            <div className="p-4 flex flex-wrap gap-1.5">{MCP_TOOLS.map(t => <span key={t} className="code text-[11.5px] bg-canvas border border-line rounded px-2 py-0.5">{t}</span>)}</div>
+            <div className="p-4 flex flex-wrap gap-1.5">{MCP_TOOLS.map(t => <span key={t} className="code text-[11.5px] bg-surface-2 border border-line rounded px-2 py-0.5">{t}</span>)}</div>
             <div className="px-4 pb-4 text-ink-3 text-[12px]">Run <span className="code">python -m mcp_server</span> and point any MCP client at it.</div>
           </div>
         </div>

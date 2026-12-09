@@ -16,15 +16,16 @@ export default function Home() {
 
   return (
     <div className="max-w-[1400px] mx-auto space-y-4">
-      <div className="card px-5 py-5 flex flex-wrap items-end justify-between gap-4 bg-gradient-to-r from-white to-brand-50/60">
+      <div className="flex flex-wrap items-end justify-between gap-4 px-1 pt-1">
         <div>
-          <div className="eyebrow">Clinical context console</div>
-          <h1 className="font-serif text-[30px] leading-tight mt-1">Good evening, reviewer.</h1>
-          <p className="text-ink-3 mt-1">{st.STALE ?? 0} stale and {st.PENDING_REVIEW ?? 0} pending decisions across {pts.data?.length ?? '–'} patients.</p>
+          <h1 className="font-display text-[26px] leading-tight font-semibold tracking-[-0.02em]">Good evening, reviewer</h1>
+          <p className="text-ink-3 mt-1">
+            <span className={st.STALE ? 'text-brand-600 font-medium' : ''}>{st.STALE ?? 0} stale</span> and {st.PENDING_REVIEW ?? 0} pending decisions across {pts.data?.length ?? '–'} patients.
+          </p>
         </div>
         <div className="flex gap-2">
-          <Link to="/app/decisions" className="btn-primary">Review queue <ArrowRight size={14} /></Link>
           <Link to="/app/context" className="btn-neutral">Context playground</Link>
+          <Link to="/app/decisions" className="btn-primary">Open review queue <ArrowRight size={14} /></Link>
         </div>
       </div>
 
@@ -39,7 +40,7 @@ export default function Home() {
       <div className="grid lg:grid-cols-[1.25fr_1fr] gap-4">
         <div className="space-y-4">
           <div className="card">
-            <div className="card-h"><span className="card-t">Review queue</span><Link to="/app/decisions" className="link text-[12px]">View all</Link></div>
+            <div className="card-h"><span className="card-t">Review queue</span><Link to="/app/decisions" className="link-muted text-[12px]">View all</Link></div>
             {dec.loading && !dec.data ? <Spinner /> : (
               <table className="tbl w-full">
                 <thead><tr><th>Decision</th><th>Patient</th><th>Agent</th><th>Status</th></tr></thead>
@@ -47,7 +48,7 @@ export default function Home() {
                   {queue.slice(0, 8).map(d => (
                     <tr key={d.id}>
                       <td><Link to={`/app/decisions/${d.id}`} className="link font-medium">{d.title}</Link>
-                        {d.stale_reason && <div className="text-[11.5px] text-amber-800 mt-0.5">{d.stale_reason}</div>}</td>
+                        {d.stale_reason && <div className="text-[11.5px] text-brand-600 mt-0.5">{d.stale_reason}</div>}</td>
                       <td><Link to={`/app/patients/${d.patient_id}`} className="link">{d.patient_name}</Link></td>
                       <td className="code text-ink-3">{d.agent_id}</td>
                       <td><StatusPill status={d.status} /></td>
@@ -61,7 +62,7 @@ export default function Home() {
           <ScenarioPanel />
         </div>
         <div className="card self-start">
-          <div className="card-h"><div className="flex items-center gap-2"><Activity size={15} className="text-brand-500" /><span className="card-t">Change feed</span></div><span className="eyebrow !text-[10px]">ChangeEvent nodes</span></div>
+          <div className="card-h"><div className="flex items-center gap-2"><Activity size={15} className="text-brand-500" /><span className="card-t">Change feed</span></div><span className="code text-[11px] text-ink-4">ChangeEvent nodes</span></div>
           <div className="max-h-[640px] overflow-y-auto divide-y divide-line">
             {(ev.data ?? []).slice(0, 30).map(e => (
               <div key={e.id} className="px-4 py-2.5 animate-fadeUp">
@@ -71,7 +72,7 @@ export default function Home() {
                 </div>
                 <div className="flex items-center gap-2 mt-1 text-[12px] text-ink-3">
                   <SourceBadge source={e.source_system} /><span>{ago(e.at)}</span>
-                  {e.invalidated.length > 0 && <span className="text-amber-800 font-medium">→ invalidated {e.invalidated.length}</span>}
+                  {e.invalidated.length > 0 && <span className="text-brand-600 font-medium">→ invalidated {e.invalidated.length}</span>}
                 </div>
               </div>
             ))}

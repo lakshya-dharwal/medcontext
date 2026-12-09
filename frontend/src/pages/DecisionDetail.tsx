@@ -37,7 +37,7 @@ export default function DecisionDetail() {
 
   return (
     <div className="max-w-[1400px] mx-auto space-y-3">
-      <RecordHeader icon={<ClipboardCheck size={18} />} tone={d.status === 'STALE' ? 'amber' : 'ink'} object={`Decision · ${d.agent_id}`} title={d.title}
+      <RecordHeader icon={<ClipboardCheck size={18} />} tone={d.status === 'STALE' ? 'brand' : 'ink'} object={`Decision · ${d.agent_id}`} title={d.title}
         actions={<>
           {d.status === 'STALE' && <button className="btn-primary" disabled={!!busy} onClick={() => act('revalidate')}><RefreshCw size={14} className={busy === 'revalidate' ? 'animate-spin' : ''} />Re-evaluate</button>}
           {canAct && <button className="btn-neutral" disabled={!!busy} onClick={() => act('approve')}><CheckCircle2 size={14} />Approve</button>}
@@ -48,17 +48,17 @@ export default function DecisionDetail() {
           { label: 'Status', value: <StatusPill status={d.status} /> },
           { label: 'Version', value: <span className="code">v{d.version}</span> },
           { label: 'Context revision', value: <span className="code">rev {d.context_revision}</span> },
-          { label: 'Freshness', value: d.freshness?.fresh ? <span className="text-emerald-700 font-medium">Fresh</span> : <span className="text-amber-800 font-medium">Outdated</span> },
+          { label: 'Freshness', value: d.freshness?.fresh ? <span className="text-ok font-medium">Fresh</span> : <span className="text-warn font-medium">Outdated</span> },
           { label: 'Created', value: fmtDate(d.created_at, true) },
         ]}>
         <LifecyclePath status={d.status} />
       </RecordHeader>
 
       {(d.status === 'STALE' || blocked) && (
-        <div className="rounded-md bg-amber-50 border border-amber-300 px-4 py-3 text-amber-900 flex gap-2.5">
-          <ShieldAlert size={18} className="shrink-0 mt-0.5" />
+        <div className="callout-stale">
+          <ShieldAlert size={18} className="shrink-0 mt-0.5 text-brand-500" />
           <div>
-            <div className="font-semibold">Approval blocked: patient context changed after this decision was made.</div>
+            <div className="font-semibold text-ink">Approval blocked: patient context changed after this decision was made.</div>
             <div className="mt-0.5">{d.stale_reason}</div>
             {d.freshness?.changes_since_context?.length ? (
               <ul className="mt-1.5 list-disc ml-4 text-[12.5px]">{d.freshness.changes_since_context.map(c => <li key={c.id}>{c.summary} <span className="code">(rev {c.revision})</span></li>)}</ul>
@@ -70,20 +70,20 @@ export default function DecisionDetail() {
 
       <div className="grid lg:grid-cols-[1fr_380px] gap-3">
         <div className="card">
-          <div className="card-h"><span className="card-t">Findings</span><span className="text-[12px] text-ink-3">{d.summary}</span></div>
+          <div className="card-h"><span className="card-t shrink-0">Findings</span><span className="text-[12px] text-ink-3 text-right">{d.summary}</span></div>
           <div className="divide-y divide-line">
             {d.findings.map((f, i) => (
               <div key={i} className="px-4 py-3 flex gap-3">
                 <SeverityIcon s={f.severity} />
                 <div className="flex-1">
                   <div className={f.severity === 'critical' ? 'font-medium text-ink' : 'text-ink-2'}>{f.text}</div>
-                  {f.evidence_ids.length > 0 && <div className="mt-1 flex flex-wrap gap-1">{f.evidence_ids.map(e => <span key={e} className="code text-[10.5px] text-ink-3 bg-canvas border border-line rounded px-1.5">{e}</span>)}</div>}
+                  {f.evidence_ids.length > 0 && <div className="mt-1 flex flex-wrap gap-1">{f.evidence_ids.map(e => <span key={e} className="code text-[10.5px] text-ink-3 bg-surface-2 border border-line rounded px-1.5">{e}</span>)}</div>}
                 </div>
               </div>
             ))}
           </div>
           {d.proposed_action && (
-            <div className="px-4 py-3 border-t border-line bg-canvas/60 flex items-center gap-2">
+            <div className="px-4 py-3 border-t border-line bg-surface-2/50 flex items-center gap-2">
               <span className="eyebrow !text-[10px]">Proposed action</span><span className="font-medium">{d.proposed_action}</span>
               <Badge tone="warn" mono>requires human approval</Badge>
             </div>
@@ -108,7 +108,7 @@ export default function DecisionDetail() {
             <div className="card-h"><span className="card-t">Audit trail</span></div>
             <div className="p-4 space-y-2 text-[12.5px]">
               <div>Context <span className="code">{d.context_id}</span> at rev {d.context_revision}{d.context && <> · {d.context.fact_ids.length} facts · task "{d.context.task}"</>}</div>
-              {d.invalidated_by?.map(c => <div key={c.id} className="text-amber-800">Invalidated by {c.summary} (rev {c.revision}) · {fmtDate(c.at, true)}</div>)}
+              {d.invalidated_by?.map(c => <div key={c.id} className="text-brand-600">Invalidated by {c.summary} (rev {c.revision}) · {fmtDate(c.at, true)}</div>)}
               {d.approvals?.map(a => <div key={a.id}>{a.outcome} by <b>{a.reviewer}</b> · v{a.decision_version} @ rev {a.context_revision} · {fmtDate(a.at, true)}</div>)}
               {d.supersedes && <div>Supersedes <Link to={`/app/decisions/${d.supersedes}`} className="link code">{d.supersedes}</Link> (re-evaluation)</div>}
               {d.superseded_by && <div>Superseded by <Link to={`/app/decisions/${d.superseded_by}`} className="link code">{d.superseded_by}</Link></div>}

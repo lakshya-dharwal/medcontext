@@ -42,12 +42,12 @@ export default function ScenarioPanel({ patientId, compact }: { patientId?: stri
               </div>
               {!compact && <p className="text-ink-3 mt-1 leading-relaxed">{s.description}</p>}
               {done[s.id] !== undefined && (
-                <button onClick={() => nav(`/app/patients/${s.patient_id}`)} className={cx('mt-1.5 text-[12px] font-medium', done[s.id] ? 'text-amber-700' : 'text-emerald-700')}>
+                <button onClick={() => nav(`/app/patients/${s.patient_id}`)} className={cx('mt-1.5 text-[12px] font-medium', done[s.id] ? 'text-brand-600' : 'text-ok')}>
                   {done[s.id] ? `${done[s.id]} decision(s) invalidated → view patient` : 'Applied → view patient'}
                 </button>
               )}
             </div>
-            <button className="btn-primary shrink-0" disabled={busy === s.id} onClick={() => run(s.id)}>{busy === s.id ? 'Ingesting…' : 'Ingest'}</button>
+            <button type="button" className="btn-neutral shrink-0" disabled={busy === s.id} onClick={() => run(s.id)}>{busy === s.id ? 'Ingesting…' : 'Ingest'}</button>
           </div>
         ))}
       </div>

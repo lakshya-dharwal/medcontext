@@ -38,7 +38,7 @@ export default function ContextPlayground() {
           <div><label className="label">Task</label><input className="input" value={form.task} onChange={e => setForm({ ...form, task: e.target.value })} /></div>
           <div><label className="label">Include domains</label>
             <div className="flex flex-wrap gap-1.5">
-              {DOMAINS.map(d => <button key={d} onClick={() => toggle(d)} className={cx('h-7 px-2 rounded-md border text-[12px]', form.include.includes(d) ? 'bg-brand-50 border-brand-300 text-brand-800 font-medium' : 'border-line text-ink-3 hover:bg-canvas')}>{d}</button>)}
+              {DOMAINS.map(d => <button key={d} onClick={() => toggle(d)} className={cx(form.include.includes(d) ? 'chip-on' : 'chip-off')}>{d}</button>)}
             </div></div>
           <div className="grid grid-cols-2 gap-2">
             <div><label className="label">As of (clinical)</label><input type="datetime-local" className="input !text-[12px]" value={form.as_of} onChange={e => setForm({ ...form, as_of: e.target.value })} /></div>
@@ -46,12 +46,12 @@ export default function ContextPlayground() {
           </div>
           <button className="btn-primary w-full !h-9" onClick={run} disabled={busy}><Play size={14} />{busy ? 'Retrieving…' : 'Retrieve context'}</button>
           <div className="pt-2 border-t border-line">
-            <div className="flex gap-1 mb-2">{['curl', 'python'].map(l => <button key={l} onClick={() => setLang(l)} className={cx('code text-[11px] px-2 h-6 rounded', lang === l ? 'bg-ink text-white' : 'text-ink-3 hover:bg-canvas')}>{l}</button>)}</div>
-            <pre className="code text-[11px] bg-night text-white/85 rounded-md p-3 overflow-x-auto whitespace-pre">{snippet}</pre>
+            <div className="flex gap-1 mb-2">{['curl', 'python'].map(l => <button key={l} onClick={() => setLang(l)} className={cx('code text-[11px] px-2 h-6 rounded', lang === l ? 'bg-ink text-surface' : 'text-ink-3 hover:bg-surface-2')}>{l}</button>)}</div>
+            <pre className="code text-[11px] bg-[#0F0F12] text-[#E4E4E7] border border-white/[0.06] rounded-lg p-3 overflow-x-auto whitespace-pre">{snippet}</pre>
           </div>
         </div>
         <div className="card overflow-hidden min-h-[480px]">
-          {!res ? <div className="h-full grid place-items-center text-ink-3 p-10 text-center">Run a request to see the context package.<br /><span className="text-[12px]">Every fact comes back with its source record.</span></div> : (
+          {!res ? <div className="h-full grid place-items-center text-ink-3 p-10 text-center"><div>Run a request to see the context package.<div className="text-[12px] text-ink-4 mt-1">Every fact comes back with its source record.</div></div></div> : (
             <>
               <div className="px-4 py-3 border-b border-line flex flex-wrap gap-2 items-center">
                 <span className="code font-medium">{res.context_id}</span>
@@ -74,7 +74,7 @@ export default function ContextPlayground() {
                 </table></div>
               )}
               {view === 'missing' && <div className="p-4 space-y-2">{res.missing_information.length ? res.missing_information.map(m => (
-                <div key={m.domain} className={cx('rounded-md border px-3 py-2.5', m.required_for_safety ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-canvas border-line')}>
+                <div key={m.domain} className={cx('rounded-xl border px-3 py-2.5', m.required_for_safety ? 'bg-warn/[0.07] border-warn/30 text-ink-2' : 'bg-surface-2 border-line')}>
                   <b>{m.domain}</b>{m.required_for_safety && ' · safety-relevant'}: {m.note}</div>)) : <div className="text-ink-3">Every requested domain has data.</div>}</div>}
               {view === 'conflicts' && <div className="p-4">{res.conflicts.length ? <Json value={res.conflicts} /> : <div className="text-ink-3">No cross-source conflicts.</div>}</div>}
               {view === 'scopes' && <div className="p-4"><Json value={res.dependency_scopes} /><p className="text-ink-3 mt-2">Decisions recorded with this context watch these scopes.</p></div>}

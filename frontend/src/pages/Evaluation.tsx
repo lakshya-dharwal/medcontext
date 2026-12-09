@@ -30,7 +30,7 @@ export default function Evaluation() {
               <div className="divide-y divide-line">
                 {r.checks.map((c: any) => (
                   <div key={c.name} className="px-4 py-2.5 flex gap-2.5">
-                    {c.passed ? <CheckCircle2 size={16} className="text-emerald-600 mt-0.5 shrink-0" /> : <XCircle size={16} className="text-brand-600 mt-0.5 shrink-0" />}
+                    {c.passed ? <CheckCircle2 size={16} className="text-ok mt-0.5 shrink-0" /> : <XCircle size={16} className="text-brand-600 mt-0.5 shrink-0" />}
                     <div><div className="font-medium">{c.name}</div>{c.detail && <div className="text-[12px] text-ink-3 mt-0.5">{c.detail}</div>}</div>
                   </div>
                 ))}
@@ -41,10 +41,10 @@ export default function Evaluation() {
               <div className="p-3 h-[320px]">
                 <ResponsiveContainer>
                   <BarChart data={r.retrieval.latencies_ms.map((v: number, i: number) => ({ i, v }))}>
-                    <CartesianGrid vertical={false} stroke="#EEE" />
-                    <XAxis dataKey="i" hide /><YAxis width={34} tick={{ fontSize: 11 }} />
+                    <CartesianGrid vertical={false} stroke="rgb(var(--line))" />
+                    <XAxis dataKey="i" hide /><YAxis width={34} tick={{ fontSize: 11, fill: 'rgb(var(--ink-3))' }} axisLine={false} tickLine={false} />
                     <Tooltip formatter={(v: number) => [`${v} ms`, 'latency']} labelFormatter={() => ''} />
-                    <Bar dataKey="v" fill="#D63A47" radius={[2, 2, 0, 0]} isAnimationActive={false} />
+                    <Bar dataKey="v" fill="#E5484D" radius={[2, 2, 0, 0]} isAnimationActive={false} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
