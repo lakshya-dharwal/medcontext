@@ -2,27 +2,27 @@
   "format_version": 9,
   "next_node_id": 1365,
   "next_rel_id": 1392,
-  "checkpoint_lsn": 755,
-  "commit_ts": 758,
+  "checkpoint_lsn": 17,
+  "commit_ts": 18,
   "node_parts": [
     {
-      "path": "nodes/0-262144-ae586f71715df580270dc81313262322.parquet",
+      "path": "nodes/0-262144-4bf9bc00724d3553cf58cee83645c20a.parquet",
       "id_lo": 0,
       "id_hi": 262144,
       "rows": 1365,
-      "bytes": 137019
+      "bytes": 218075
     }
   ],
   "rel_parts": [
     {
-      "path": "relationships/0-262144-7a1948eef9d256df7608a5896fa36fb2.parquet",
+      "path": "relationships/0-262144-c08ee5c786723f176906ef397df12c9c.parquet",
       "id_lo": 0,
       "id_hi": 262144,
       "rows": 1392,
       "bytes": 21224
     }
   ],
-  "bytes_per_node": 100.38021978021978,
+  "bytes_per_node": 159.76190476190476,
   "bytes_per_rel": 15.24712643678161,
   "codec": "parquet",
   "indexes": [
@@ -30,6 +30,11 @@
       "name": "decision_id",
       "label": "Decision",
       "property": "id"
+    },
+    {
+      "name": "fact_embedding",
+      "label": "ClinicalFact",
+      "property": "embedding#VECTOR#fact_embedding"
     },
     {
       "name": "fact_id",
@@ -82,6 +87,17 @@
         ],
         "properties": [
           "id"
+        ],
+        "with_properties": []
+      },
+      "fact_embedding": {
+        "kind": "Vector",
+        "relationship": false,
+        "labels": [
+          "ClinicalFact"
+        ],
+        "properties": [
+          "embedding"
         ],
         "with_properties": []
       },
@@ -143,6 +159,37 @@
     },
     "index_options": {
       "decision_id": {},
+      "fact_embedding": {
+        "indexConfig": {
+          "t": "map",
+          "v": {
+            "vector.default_search_expansion_factor": {
+              "t": "float",
+              "v": 3.0
+            },
+            "vector.dimensions": {
+              "t": "int",
+              "v": 256
+            },
+            "vector.hnsw.ef_construction": {
+              "t": "int",
+              "v": 100
+            },
+            "vector.hnsw.m": {
+              "t": "int",
+              "v": 16
+            },
+            "vector.quantization.type": {
+              "t": "string",
+              "v": "BINARY"
+            },
+            "vector.similarity_function": {
+              "t": "string",
+              "v": "COSINE"
+            }
+          }
+        }
+      },
       "fact_id": {},
       "fact_patient": {},
       "patient_id": {},

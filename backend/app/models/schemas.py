@@ -60,6 +60,7 @@ class IngestReport(BaseModel):
     change_events: list[str] = Field(default_factory=list)
     invalidated_decisions: list[str] = Field(default_factory=list)
     graph_revision: int = 0
+    bookmark: Optional[str] = None  # Relate commit bookmark of the ingest transaction
 
 
 class ContextRequest(BaseModel):

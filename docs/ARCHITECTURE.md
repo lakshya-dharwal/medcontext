@@ -7,7 +7,11 @@ Relate is embedded in-process (`relate-db` on PyPI) and queried with Cypher. Not
 - Supports `MERGE … ON CREATE/ON MATCH`, `OPTIONAL MATCH`, `collect`, `UNWIND`, variable-length paths, list properties, indexes and constraints.
 - **Map-valued properties are not allowed**, so raw FHIR is stored as a JSON string on `SourceRecord.raw_json`.
 - **Connections are thread-affine** (DB-API threadsafety 1). `GraphClient` owns a single worker thread that opens the
-  connection and runs every query. A caller-side `RLock` serializes multi-query sequences (freshness check, then approve).
+  connection and runs every query. Multi-statement units (ingest, agent run, re-evaluation, approval) run in a real
+  Relate transaction via `GraphClient.transaction()`: commit with a bookmark, or roll back on any error. A re-entrant
+  lock keeps other threads' statements out of an open transaction.
+- **Vector index + `classify()`**: `fact_embedding` indexes a 256-d embedding on every fact for `/v1/search`, and
+  `classify()` gates the read-only Cypher console (`/v1/graph/query`).
 
 ### Nodes
 
@@ -50,7 +54,7 @@ On every `ChangeEvent(patient, domain)`:
 
 Category-level matching is intentionally conservative: a false positive costs one re-run, while a false negative could let an outdated decision be approved.
 
-`approve()` re-checks, under the lock, that the decision is `PENDING_REVIEW`, that the version matches, and that no
+`approve()` re-checks, inside one transaction, that the decision is `PENDING_REVIEW`, that the version matches, and that no
 `ChangeEvent` in its watched domains has a revision greater than its context revision.
 
 ## Context packages
@@ -64,4 +68,4 @@ prior decisions, measured latency and a token estimate against the raw chart.
 
 - Live FHIR endpoints and a real Salesforce org (requires verified schema + OAuth)
 - LLM-backed summaries / clinical-note extraction (extracted facts would carry `extraction=llm_extracted`)
-- Embedding retrieval, auth/tenancy, Docker packaging
+- A learned embedding model (the default embedder is local and lexical), auth/tenancy, Docker packaging

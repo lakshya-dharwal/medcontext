@@ -12,6 +12,7 @@ import Integrations from './pages/Integrations'
 import Landing from './pages/Landing'
 import PatientRecord from './pages/PatientRecord'
 import Patients from './pages/Patients'
+import QueryPage from './pages/QueryPage'
 
 export default function App() {
   return (
@@ -23,6 +24,7 @@ export default function App() {
           <Route path="patients" element={<Patients />} />
           <Route path="patients/:id" element={<PatientRecord />} />
           <Route path="graph" element={<GraphPage />} />
+          <Route path="query" element={<QueryPage />} />
           <Route path="context" element={<ContextPlayground />} />
           <Route path="agents" element={<Agents />} />
           <Route path="decisions" element={<Decisions />} />

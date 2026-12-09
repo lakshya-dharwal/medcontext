@@ -14,8 +14,11 @@ class ApprovalBlocked(Exception):
 
 
 def approve(graph, decision_id: str, *, reviewer: str, expected_version=None, note=None) -> dict:
-    # Freshness check and approval happen under one lock: no ingest can slip in between.
-    with graph.serialized():
+    # Freshness check and approval run in one Relate transaction: no ingest can slip in between.
+    # A stale decision is marked STALE and committed before the block is raised, so the
+    # transaction is not rolled back by the exception.
+    blocked: ApprovalBlocked | None = None
+    with graph.transaction():
         d = get_decision(graph, decision_id)
         if not d:
             raise ApprovalBlocked("not_found", {"decision_id": decision_id})
@@ -28,15 +31,18 @@ def approve(graph, decision_id: str, *, reviewer: str, expected_version=None, no
         if not fr["fresh"]:
             graph.run("MATCH (d:Decision {id:$id}) SET d.status='STALE', d.updated_at=$now, "
                       "d.stale_reason='Context changed before approval'", {"id": decision_id, "now": now_iso()})
-            raise ApprovalBlocked("stale_context", fr)
-        _record(graph, d, reviewer, "approved", note)
-        graph.run("MATCH (d:Decision {id:$id}) SET d.status='APPROVED', d.updated_at=$now",
-                  {"id": decision_id, "now": now_iso()})
-        return get_decision(graph, decision_id)
+            blocked = ApprovalBlocked("stale_context", fr)
+        else:
+            _record(graph, d, reviewer, "approved", note)
+            graph.run("MATCH (d:Decision {id:$id}) SET d.status='APPROVED', d.updated_at=$now",
+                      {"id": decision_id, "now": now_iso()})
+    if blocked:
+        raise blocked
+    return get_decision(graph, decision_id)
 
 
 def reject(graph, decision_id: str, *, reviewer: str, note=None) -> dict:
-    with graph.serialized():
+    with graph.transaction():
         d = get_decision(graph, decision_id)
         if not d:
             raise ApprovalBlocked("not_found", {"decision_id": decision_id})

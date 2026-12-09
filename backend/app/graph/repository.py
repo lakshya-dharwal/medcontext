@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from typing import Any, Optional
 
 from app.graph.schema import RESOURCE_MAP
+from app.retrieval.embeddings import DIM, embed, fact_text
 
 FACT_FIELDS = [
     "id", "patient_id", "tenant_id", "resource_type", "domain", "label", "source_system",
@@ -105,11 +106,13 @@ class Repository:
             f"""MATCH (p:Patient {{id:$pid}})
                 CREATE (f:ClinicalFact:{label})
                 SET f = $props
+                SET f.embedding = vector($emb, $dim, FLOAT32)
                 CREATE (p)-[:{rel}]->(f)
                 CREATE (s:SourceRecord {{id:$sid, source_system:$sys, resource_type:$rt,
                         resource_id:$rid, raw_json:$raw, ingested_at:$at}})
                 CREATE (f)-[:DERIVED_FROM]->(s)""",
-            {"pid": fact["patient_id"], "props": props, "sid": src_id, "sys": fact["source_system"],
+            {"pid": fact["patient_id"], "props": props, "emb": embed(fact_text(fact)), "dim": DIM,
+             "sid": src_id, "sys": fact["source_system"],
              "rt": fact["resource_type"], "rid": fact["source_resource_id"], "raw": json.dumps(raw),
              "at": fact["ingested_at"]},
         )

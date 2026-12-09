@@ -39,6 +39,9 @@ INDEXES = [
     "CREATE INDEX decision_id IF NOT EXISTS FOR (n:Decision) ON (n.id)",
     "CREATE INDEX scope_patient IF NOT EXISTS FOR (n:DependencyScope) ON (n.patient_id)",
     "CREATE INDEX source_id IF NOT EXISTS FOR (n:SourceRecord) ON (n.id)",
+    # Relate vector index over fact embeddings (see retrieval/embeddings.py).
+    "CREATE VECTOR INDEX fact_embedding IF NOT EXISTS FOR (n:ClinicalFact) ON (n.embedding) "
+    "OPTIONS {indexConfig: {`vector.dimensions`: 256, `vector.similarity_function`: 'cosine'}}",
 ]
 
 

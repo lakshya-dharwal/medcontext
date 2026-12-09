@@ -28,7 +28,9 @@ def ingest_fhir(graph, payload: dict, *, source_system: str = "synthetic_fhir",
         return report
     report.received = len(resources)
 
-    with graph.serialized():
+    # One Relate transaction per ingest: facts, versions, change events and invalidations commit
+    # together or not at all.
+    with graph.transaction():
         # Patients first so references resolve regardless of bundle order.
         for res in resources:
             if res.get("resourceType") == "Patient":
@@ -80,5 +82,6 @@ def ingest_fhir(graph, payload: dict, *, source_system: str = "synthetic_fhir",
                 report.invalidated_decisions += invalidate_for_change(
                     graph, {"id": cid, "patient_id": pid, "domain": fact["domain"]})
         report.graph_revision = revision
+    report.bookmark = graph.last_bookmark
     report.invalidated_decisions = sorted(set(report.invalidated_decisions))
     return report

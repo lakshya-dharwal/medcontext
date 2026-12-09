@@ -18,7 +18,9 @@ from app.memory.temporal import timeline as patient_timeline
 from app.models.schemas import (AgentRegister, AgentRunRequest, ApprovalRequest, ContextRequest, DecisionCreate,
                                 RejectRequest)
 from app.retrieval.context_builder import METRICS, build_context, context_by_id
+from app.retrieval.search import search as hybrid_search
 from app.services import fixtures
+from app.services.cypher import QueryRejected, run_readonly
 from app.services.evaluation import apply_scenario, run_eval
 from app.services.graph_view import patient_graph
 from app.services.ingest import ingest_fhir
@@ -35,7 +37,25 @@ def G(request: Request):
 @router.get("/health")
 def health(request: Request):
     g = G(request)
-    return {"ok": True, "graph": "relate", "graph_path": g.path, "revision": Repository(g).revision()}
+    return {"ok": True, "graph": "relate", "graph_path": g.path, "revision": Repository(g).revision(),
+            "last_bookmark": g.last_bookmark, "transactions": {"committed": g.commits, "rolled_back": g.rollbacks}}
+
+
+# ---- graph: read-only Cypher + hybrid search -----------------------------------------
+@router.post("/graph/query")
+def graph_query(request: Request, body: dict = Body(...)):
+    """Run a read-only Cypher query. Relate classifies it first; anything that writes is refused."""
+    try:
+        return run_readonly(G(request), body.get("query", ""), body.get("params") or {}, body.get("limit", 100))
+    except QueryRejected as e:
+        return JSONResponse(status_code=400, content={"error": e.reason, "query_type": e.query_type})
+
+
+@router.get("/search")
+def search(request: Request, q: str, patient_id: Optional[str] = None, k: int = 8):
+    """Vector search over current clinical facts (Relate vector index), expanded through the graph
+    to each fact's source record and to the agent decisions that rely on or watch it."""
+    return hybrid_search(G(request), q, patient_id=patient_id, k=k)
 
 
 # ---- ingestion ---------------------------------------------------------------------
@@ -274,6 +294,7 @@ def metrics(request: Request):
         "nodes": counts, "relationships": rels, "revision": Repository(g).revision(),
         "decisions_by_status": status,
         "graph_queries": g.query_count,
+        "transactions": {"committed": g.commits, "rolled_back": g.rollbacks, "last_bookmark": g.last_bookmark},
         "graph_query_ms_avg": round(g.query_ms_total / max(1, g.query_count), 3),
         "context_retrievals": len(lat),
         "context_p50_ms": round(statistics.median(lat), 2) if lat else None,

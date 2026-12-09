@@ -12,6 +12,7 @@ const NAV = [
   { to: '/app', label: 'Home', end: true },
   { to: '/app/patients', label: 'Patients' },
   { to: '/app/graph', label: 'Knowledge Graph' },
+  { to: '/app/query', label: 'Query' },
   { to: '/app/context', label: 'Context Playground' },
   { to: '/app/agents', label: 'Agents' },
   { to: '/app/decisions', label: 'Decisions' },
