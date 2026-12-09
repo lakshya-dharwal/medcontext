@@ -1,0 +1,20 @@
+{
+  "id": "cardiology-rebooked",
+  "title": "Cardiology visit rebooked (CRM)",
+  "patient_id": "pt-james",
+  "source_system": "salesforce_simulated",
+  "description": "Care coordinator reaches James and books cardiology for Dec 11 in the (simulated) CRM.",
+  "crm": [
+    {
+      "record_id": "0009",
+      "record_type": "Appointment",
+      "patient_mrn": "MRN-100587",
+      "patient_name": "James Okafor",
+      "subject": "Cardiology post-discharge visit (rebooked)",
+      "status": "Scheduled",
+      "scheduled_at": "2026-12-11T15:00:00Z",
+      "created_at": "2026-12-08T10:00:00Z",
+      "last_modified": "2026-12-08T10:00:00Z"
+    }
+  ]
+}

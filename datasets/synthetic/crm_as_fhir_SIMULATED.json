@@ -1,0 +1,174 @@
+{
+  "resourceType": "Bundle",
+  "type": "collection",
+  "entry": [
+    {
+      "resource": {
+        "id": "crm-0001",
+        "meta": {
+          "lastUpdated": "2026-11-24T15:30:00Z"
+        },
+        "_mc_patient_identifier": "urn:mrn|MRN-100587",
+        "_mc_patient_name": "James Okafor",
+        "resourceType": "Appointment",
+        "status": "noshow",
+        "description": "Cardiology post-discharge visit",
+        "start": "2026-11-24T14:00:00Z",
+        "created": "2026-11-17T13:00:00Z",
+        "comment": "Patient did not arrive"
+      }
+    },
+    {
+      "resource": {
+        "id": "crm-0002",
+        "meta": {
+          "lastUpdated": "2026-11-26T16:10:00Z"
+        },
+        "_mc_patient_identifier": "urn:mrn|MRN-100587",
+        "_mc_patient_name": "James Okafor",
+        "resourceType": "Communication",
+        "status": "not-done",
+        "sent": "2026-11-26T16:00:00Z",
+        "category": [
+          {
+            "text": "care-coordination outreach"
+          }
+        ],
+        "medium": [
+          {
+            "text": "Phone"
+          }
+        ],
+        "payload": [
+          {
+            "contentString": "Reschedule cardiology visit - no response"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "id": "crm-0003",
+        "meta": {
+          "lastUpdated": "2026-12-01T13:00:00Z"
+        },
+        "_mc_patient_identifier": "urn:mrn|MRN-100587",
+        "_mc_patient_name": "James Okafor",
+        "resourceType": "Communication",
+        "status": "completed",
+        "sent": "2026-12-01T13:00:00Z",
+        "category": [
+          {
+            "text": "care-coordination outreach"
+          }
+        ],
+        "medium": [
+          {
+            "text": "SMS"
+          }
+        ],
+        "payload": [
+          {
+            "contentString": "Daily weight log reminder"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "id": "crm-0004",
+        "meta": {
+          "lastUpdated": "2026-11-17T12:30:00Z"
+        },
+        "_mc_patient_identifier": "urn:mrn|MRN-100587",
+        "_mc_patient_name": "James Okafor",
+        "resourceType": "ServiceRequest",
+        "status": "active",
+        "intent": "order",
+        "code": {
+          "text": "Cardiac rehabilitation referral"
+        },
+        "authoredOn": "2026-11-17T12:30:00Z",
+        "priority": "routine"
+      }
+    },
+    {
+      "resource": {
+        "id": "crm-0005",
+        "meta": {
+          "lastUpdated": "2026-12-04T11:00:00Z"
+        },
+        "_mc_patient_identifier": "urn:mrn|MRN-100231",
+        "_mc_patient_name": "Maria Alvarez",
+        "resourceType": "Appointment",
+        "status": "booked",
+        "description": "Diabetes education session",
+        "start": "2026-12-18T17:00:00Z",
+        "created": "2026-12-04T11:00:00Z",
+        "comment": null
+      }
+    },
+    {
+      "resource": {
+        "id": "crm-0006",
+        "meta": {
+          "lastUpdated": "2026-12-05T09:00:00Z"
+        },
+        "_mc_patient_identifier": "urn:mrn|MRN-100231",
+        "_mc_patient_name": "Maria Alvarez",
+        "resourceType": "ServiceRequest",
+        "status": "active",
+        "intent": "order",
+        "code": {
+          "text": "Home health nursing referral"
+        },
+        "authoredOn": "2026-12-05T09:00:00Z",
+        "priority": "urgent"
+      }
+    },
+    {
+      "resource": {
+        "id": "crm-0007",
+        "meta": {
+          "lastUpdated": "2026-11-30T10:00:00Z"
+        },
+        "_mc_patient_identifier": "urn:mrn|MRN-101144",
+        "_mc_patient_name": "Robert Chen",
+        "resourceType": "Communication",
+        "status": "preparation",
+        "sent": "2026-12-09T15:00:00Z",
+        "category": [
+          {
+            "text": "care-coordination outreach"
+          }
+        ],
+        "medium": [
+          {
+            "text": "Phone"
+          }
+        ],
+        "payload": [
+          {
+            "contentString": "INR result follow-up call"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "id": "crm-0008",
+        "meta": {
+          "lastUpdated": "2026-12-01T09:00:00Z"
+        },
+        "_mc_patient_identifier": null,
+        "_mc_patient_name": "Tom Reed",
+        "resourceType": "Appointment",
+        "status": "booked",
+        "description": "Pulmonary rehab intake",
+        "start": "2026-12-14T13:00:00Z",
+        "created": "2026-12-01T09:00:00Z",
+        "comment": null
+      }
+    }
+  ]
+}

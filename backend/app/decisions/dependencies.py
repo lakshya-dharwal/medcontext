@@ -101,6 +101,8 @@ def get_decision(graph, did: str) -> Optional[dict]:
            ORDER BY a.at""", {"id": did})
     d["superseded_by"] = next((r["id"] for r in graph.run(
         "MATCH (n:Decision)-[:SUPERSEDES]->(:Decision {id:$id}) RETURN n.id AS id", {"id": did})), None)
+    d["supersedes"] = next((r["id"] for r in graph.run(
+        "MATCH (:Decision {id:$id})-[:SUPERSEDES]->(o:Decision) RETURN o.id AS id", {"id": did})), None)
     d["invalidated_by"] = graph.run(
         """MATCH (c:ChangeEvent)-[:INVALIDATES]->(:Decision {id:$id})
            RETURN c.id AS id, c.summary AS summary, c.at AS at, c.revision AS revision""", {"id": did})

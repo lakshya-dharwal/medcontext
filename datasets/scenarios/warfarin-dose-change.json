@@ -1,0 +1,37 @@
+{
+  "id": "warfarin-dose-change",
+  "title": "Warfarin dose reduced",
+  "patient_id": "pt-robert",
+  "source_system": "synthetic_fhir",
+  "description": "After INR 3.6, warfarin is reduced from 5 mg to 2.5 mg. The original order is versioned, not overwritten.",
+  "resources": [
+    {
+      "resourceType": "MedicationRequest",
+      "id": "m-rc-1",
+      "subject": {
+        "reference": "Patient/pt-robert"
+      },
+      "status": "active",
+      "intent": "order",
+      "medicationCodeableConcept": {
+        "coding": [
+          {
+            "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+            "code": "855332",
+            "display": "warfarin 5 MG Oral Tablet"
+          }
+        ],
+        "text": "warfarin 5 MG Oral Tablet"
+      },
+      "authoredOn": "2021-09-20T00:00:00Z",
+      "dosageInstruction": [
+        {
+          "text": "2.5 mg daily (reduced 2026-12-08 after INR 3.6)"
+        }
+      ],
+      "meta": {
+        "lastUpdated": "2021-09-20T02:00:00Z"
+      }
+    }
+  ]
+}

@@ -9,3 +9,5 @@ data/
 *.relate
 .DS_Store
 frontend/.vite/
+*.egg-info/
+*.tsbuildinfo

@@ -27,6 +27,8 @@ class GraphClient:
         self._conn = self._pool.submit(relate.connect, path).result()
         self._worker = self._pool.submit(threading.get_ident).result()
         self._lock = threading.RLock()
+        self._closed = False
+        threading._register_atexit(self.close)  # before executor workers are joined
         self.query_count = 0
         self.query_ms_total = 0.0
 
@@ -57,6 +59,9 @@ class GraphClient:
         self.run("MATCH (n) DETACH DELETE n")
 
     def close(self) -> None:
+        if self._closed:
+            return
+        self._closed = True
         with self._lock:
             self._exec(self._conn.close)
             self._pool.shutdown(wait=True)

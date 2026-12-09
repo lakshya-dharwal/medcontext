@@ -1,0 +1,94 @@
+[
+  {
+    "record_id": "0001",
+    "record_type": "Appointment",
+    "patient_mrn": "MRN-100587",
+    "patient_name": "James Okafor",
+    "subject": "Cardiology post-discharge visit",
+    "status": "No Show",
+    "scheduled_at": "2026-11-24T14:00:00Z",
+    "created_at": "2026-11-17T13:00:00Z",
+    "last_modified": "2026-11-24T15:30:00Z",
+    "notes": "Patient did not arrive"
+  },
+  {
+    "record_id": "0002",
+    "record_type": "Outreach",
+    "patient_mrn": "MRN-100587",
+    "patient_name": "James Okafor",
+    "subject": "Reschedule cardiology visit - no response",
+    "status": "No Response",
+    "channel": "Phone",
+    "scheduled_at": "2026-11-26T16:00:00Z",
+    "created_at": "2026-11-26T16:00:00Z",
+    "last_modified": "2026-11-26T16:10:00Z"
+  },
+  {
+    "record_id": "0003",
+    "record_type": "Outreach",
+    "patient_mrn": "MRN-100587",
+    "patient_name": "James Okafor",
+    "subject": "Daily weight log reminder",
+    "status": "Sent",
+    "channel": "SMS",
+    "scheduled_at": "2026-12-01T13:00:00Z",
+    "created_at": "2026-12-01T13:00:00Z",
+    "last_modified": "2026-12-01T13:00:00Z"
+  },
+  {
+    "record_id": "0004",
+    "record_type": "Referral",
+    "patient_mrn": "MRN-100587",
+    "patient_name": "James Okafor",
+    "subject": "Cardiac rehabilitation referral",
+    "status": "Open",
+    "priority": "routine",
+    "created_at": "2026-11-17T12:30:00Z",
+    "last_modified": "2026-11-17T12:30:00Z"
+  },
+  {
+    "record_id": "0005",
+    "record_type": "Appointment",
+    "patient_mrn": "MRN-100231",
+    "patient_name": "Maria Alvarez",
+    "subject": "Diabetes education session",
+    "status": "Scheduled",
+    "scheduled_at": "2026-12-18T17:00:00Z",
+    "created_at": "2026-12-04T11:00:00Z",
+    "last_modified": "2026-12-04T11:00:00Z"
+  },
+  {
+    "record_id": "0006",
+    "record_type": "Referral",
+    "patient_mrn": "MRN-100231",
+    "patient_name": "Maria Alvarez",
+    "subject": "Home health nursing referral",
+    "status": "Open",
+    "priority": "urgent",
+    "created_at": "2026-12-05T09:00:00Z",
+    "last_modified": "2026-12-05T09:00:00Z"
+  },
+  {
+    "record_id": "0007",
+    "record_type": "Outreach",
+    "patient_mrn": "MRN-101144",
+    "patient_name": "Robert Chen",
+    "subject": "INR result follow-up call",
+    "status": "Pending",
+    "channel": "Phone",
+    "scheduled_at": "2026-12-09T15:00:00Z",
+    "created_at": "2026-11-30T10:00:00Z",
+    "last_modified": "2026-11-30T10:00:00Z"
+  },
+  {
+    "record_id": "0008",
+    "record_type": "Appointment",
+    "patient_mrn": null,
+    "patient_name": "Tom Reed",
+    "subject": "Pulmonary rehab intake",
+    "status": "Scheduled",
+    "scheduled_at": "2026-12-14T13:00:00Z",
+    "created_at": "2026-12-01T09:00:00Z",
+    "last_modified": "2026-12-01T09:00:00Z"
+  }
+]

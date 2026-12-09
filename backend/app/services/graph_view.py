@@ -16,6 +16,8 @@ def patient_graph(graph, pid: str, include_history: bool = False) -> dict:
                    f.source_system AS source_system, f.version AS version, f.superseded_at AS superseded_at,
                    f.verification_status AS verification_status, f.revision AS revision, type(r) AS rel""",
         {"id": pid})
+    if not include_history:
+        facts = _compact(facts)
     fact_ids = set()
     for f in facts:
         fact_ids.add(f["id"])
@@ -78,3 +80,21 @@ def patient_graph(graph, pid: str, include_history: bool = False) -> dict:
         if r["d"] in dec_ids:
             edges.append({"source": r["c"], "target": r["d"], "type": "INVALIDATES"})
     return {"nodes": nodes, "edges": edges}
+
+
+def _compact(facts: list[dict]) -> list[dict]:
+    """Latest observation per code and latest 3 encounters; everything else as-is."""
+    facts = sorted(facts, key=lambda f: f.get("effective_at") or "", reverse=True)
+    seen_codes, enc, out = set(), 0, []
+    for f in facts:
+        if f["type"] == "Observation":
+            key = f["label"]
+            if key in seen_codes:
+                continue
+            seen_codes.add(key)
+        if f["type"] == "Encounter":
+            enc += 1
+            if enc > 3:
+                continue
+        out.append(f)
+    return out
