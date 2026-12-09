@@ -1,3 +1,8 @@
+import os
+
+# Tests must never touch the committed demo store.
+os.environ["MEDCONTEXT_GRAPH_PATH"] = ":memory:"
+
 import pytest
 from fastapi.testclient import TestClient
 

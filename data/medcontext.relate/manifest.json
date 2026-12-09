@@ -1,0 +1,163 @@
+{
+  "format_version": 9,
+  "next_node_id": 1365,
+  "next_rel_id": 1392,
+  "checkpoint_lsn": 755,
+  "commit_ts": 758,
+  "node_parts": [
+    {
+      "path": "nodes/0-262144-ae586f71715df580270dc81313262322.parquet",
+      "id_lo": 0,
+      "id_hi": 262144,
+      "rows": 1365,
+      "bytes": 137019
+    }
+  ],
+  "rel_parts": [
+    {
+      "path": "relationships/0-262144-7a1948eef9d256df7608a5896fa36fb2.parquet",
+      "id_lo": 0,
+      "id_hi": 262144,
+      "rows": 1392,
+      "bytes": 21224
+    }
+  ],
+  "bytes_per_node": 100.38021978021978,
+  "bytes_per_rel": 15.24712643678161,
+  "codec": "parquet",
+  "indexes": [
+    {
+      "name": "decision_id",
+      "label": "Decision",
+      "property": "id"
+    },
+    {
+      "name": "fact_id",
+      "label": "ClinicalFact",
+      "property": "id"
+    },
+    {
+      "name": "fact_patient",
+      "label": "ClinicalFact",
+      "property": "patient_id"
+    },
+    {
+      "name": "patient_id",
+      "label": "Patient",
+      "property": "id"
+    },
+    {
+      "name": "scope_patient",
+      "label": "DependencyScope",
+      "property": "patient_id"
+    },
+    {
+      "name": "source_id",
+      "label": "SourceRecord",
+      "property": "id"
+    }
+  ],
+  "constraints": [],
+  "theater": {
+    "databases": {
+      "neo4j": [
+        25,
+        false
+      ],
+      "system": [
+        25,
+        false
+      ],
+      "system_ontologies": [
+        25,
+        false
+      ]
+    },
+    "index_details": {
+      "decision_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Decision"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "fact_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "ClinicalFact"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "fact_patient": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "ClinicalFact"
+        ],
+        "properties": [
+          "patient_id"
+        ],
+        "with_properties": []
+      },
+      "patient_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Patient"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "scope_patient": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "DependencyScope"
+        ],
+        "properties": [
+          "patient_id"
+        ],
+        "with_properties": []
+      },
+      "source_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "SourceRecord"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      }
+    },
+    "index_options": {
+      "decision_id": {},
+      "fact_id": {},
+      "fact_patient": {},
+      "patient_id": {},
+      "scope_patient": {},
+      "source_id": {}
+    },
+    "graph_types": {},
+    "current_graph_type": {
+      "node_types": [],
+      "edge_types": [],
+      "constraints": [],
+      "drop_constraint_names": []
+    },
+    "derived_constraints": {}
+  },
+  "query_engine": "in-memory",
+  "write_engine": "local"
+}

@@ -5,8 +5,12 @@ __pycache__/
 .env
 node_modules/
 dist/
-data/
 *.relate
+data/*
+!data/medcontext.relate/
+!data/medcontext.relate/.relate/
+.relate.lock
+.relate.writer
 .DS_Store
 frontend/.vite/
 *.egg-info/
