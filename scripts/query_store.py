@@ -3,7 +3,8 @@
     backend/.venv/bin/python scripts/query_store.py                 # summary + example queries
     backend/.venv/bin/python scripts/query_store.py "MATCH (p:Patient) RETURN p.id, p.name"
 
-Relate allows one writer per store, so stop the API (./scripts/dev.sh) before running this.
+Opens the store read-only (relate.connect(..., read_only=True)), so it works while the API is running
+and can never modify the graph. It reads the store as last committed to disk.
 """
 from __future__ import annotations
 
@@ -27,6 +28,8 @@ EXAMPLES = {
         "RETURN m.display AS medication, m.status AS status, m.valid_from AS since, src.source_system AS source",
     "Decision chain (discharge depends on medication review)":
         "MATCH (a:Decision)-[:DEPENDS_ON_DECISION]->(b:Decision) RETURN a.agent_id AS downstream, b.agent_id AS upstream",
+    "Indexes, including the vector index over fact embeddings":
+        "SHOW INDEXES YIELD name, type, labelsOrTypes, properties RETURN name, type, labelsOrTypes, properties",
 }
 
 
@@ -37,10 +40,7 @@ def run(conn, query: str) -> list[dict]:
 def main() -> None:
     if not STORE.exists():
         sys.exit(f"No store at {STORE}. Build it with: backend/.venv/bin/python scripts/build_store.py")
-    try:
-        conn = relate.connect(str(STORE))
-    except relate.OperationalError as exc:
-        sys.exit(f"{exc}\nThe API is holding the store. Stop it first, then rerun.")
+    conn = relate.connect(str(STORE), read_only=True)
     try:
         if len(sys.argv) > 1:
             print(json.dumps(run(conn, sys.argv[1]), indent=2, default=str))

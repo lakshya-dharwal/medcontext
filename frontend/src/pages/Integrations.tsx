@@ -10,6 +10,8 @@ const ENDPOINTS = [
   ['POST', '/v1/ingest/documents', 'Store a clinical document as unverified narrative'],
   ['GET', '/v1/patients/{id}/graph', 'Patient subgraph'], ['GET', '/v1/patients/{id}/timeline', 'All fact versions + change events'],
   ['POST', '/v1/context/retrieve', 'Task-scoped, cited context package (as_of / known_at)'],
+  ['GET', '/v1/search', 'Vector search over facts (Relate vector index) + graph expansion'],
+  ['POST', '/v1/graph/query', 'Read-only Cypher (Relate classify() refuses writes)'],
   ['POST', '/v1/agents/register', 'Register an external agent'], ['POST', '/v1/agents/run', 'Run a demo agent'],
   ['POST', '/v1/decisions', 'Record a decision with evidence + watched scopes'],
   ['GET', '/v1/decisions/{id}/freshness', 'Has the context changed since?'],
@@ -17,7 +19,7 @@ const ENDPOINTS = [
   ['POST', '/v1/decisions/{id}/revalidate', 'Selectively re-run the producing agent'],
   ['GET', '/v1/events', 'Change events'], ['GET', '/v1/metrics', 'Measured system metrics'],
 ]
-const MCP_TOOLS = ['get_patient_context', 'get_patient_timeline', 'search_patient_records', 'get_previous_decisions', 'record_agent_decision', 'check_decision_freshness', 'get_source_evidence']
+const MCP_TOOLS = ['get_patient_context', 'get_patient_timeline', 'search_patient_records', 'get_previous_decisions', 'record_agent_decision', 'check_decision_freshness', 'get_source_evidence', 'find_patient', 'query_graph']
 
 export default function Integrations() {
   const { data } = useApi(api.integrations)

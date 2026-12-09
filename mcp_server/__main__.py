@@ -37,9 +37,22 @@ def get_patient_timeline(patient_id: str) -> str:
 
 
 @server.tool()
-def search_patient_records(query: str) -> str:
+def search_patient_records(query: str, patient_id: str | None = None, k: int = 8) -> str:
+    """Search current clinical facts by meaning (e.g. "kidney function", "blood thinner"), optionally for
+    one patient. Each hit lists its source and the agent decisions that rely on or watch it."""
+    return _j(mc.search(query, patient_id=patient_id, k=k))
+
+
+@server.tool()
+def find_patient(query: str) -> str:
     """Find patients by name or MRN."""
     return _j([p for p in mc.patients() if query.lower() in f"{p['name']} {p['mrn']}".lower()])
+
+
+@server.tool()
+def query_graph(cypher: str, limit: int = 50) -> str:
+    """Run a read-only Cypher query against the MedContext graph (writes are refused)."""
+    return _j(mc.cypher(cypher, limit=limit))
 
 
 @server.tool()

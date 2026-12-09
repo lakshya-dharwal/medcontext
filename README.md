@@ -38,7 +38,7 @@ a penicillin allergy documented later still invalidates it, along with the disch
 - **Why this mode:**
   - The product *is* memory. Fact versions, decisions, approvals, and change events have to survive restarts, or the audit trail is meaningless.
   - The store is committed to this repo, so you can open it with Cypher straight after cloning, with no server and no seeding step (see [Where the data lives](#where-the-data-lives)).
-  - It's small (about 180 KB for 6 patients, 1,365 nodes, and 1,392 relationships) and inspectable with ordinary Parquet tools.
+  - It's small (about 260 KB for 6 patients, 1,365 nodes, 1,392 relationships, and a 256-dimension embedding on every fact) and inspectable with ordinary Parquet tools.
   - Tests and the evaluation harness use **in-memory** mode instead, so every run starts from a clean graph and never touches the committed store.
 - **What the graph models:**
 
@@ -50,14 +50,29 @@ a penicillin allergy documented later still invalidates it, along with the disch
 | `Medication` | A shared drug concept that orders `REFERS_TO`, so agents can reason across patients |
 | `Decision` | An agent's output, with status (`PENDING_REVIEW`, `STALE`, `APPROVED`, `SUPERSEDED`, …) and a version |
 | `DependencyScope` | A (patient, domain) pair that a decision `WATCHES`, e.g. `scope:pt-maria:allergies` |
-| `ChangeEvent` | Emitted on every new or updated fact; it `AFFECTS` a scope and drives invalidation |
+| `ChangeEvent` | Emitted on every new or updated fact; it `AFFECTS` that fact and `INVALIDATES` the decisions it made stale |
 | `Agent`, `AgentRun`, `ContextSnapshot` | Who ran, when, and exactly which context they saw |
 | `Approval`, `ReviewItem` | Version-bound human sign-off, and identity matches waiting for a human (e.g. a CRM "Tom Reed" with no MRN) |
 
-Graph work happens in Cypher through one serialized client (`backend/app/graph/client.py`). Relate connections
-are thread-affine, so the client owns a dedicated worker thread that FastAPI's thread pool calls into.
-Invalidation is a single traversal: from a `ChangeEvent` to the scope it affects, to every decision that watches
-the scope, then along `DEPENDS_ON_DECISION*1..6` to everything built on top of those decisions.
+### Relate features this project relies on
+
+| Relate feature | What MedContext does with it | Where |
+|---|---|---|
+| **Cypher traversals** | Invalidation is a traversal: from the changed fact's (patient, domain) to every decision that `WATCHES` that scope, then along `DEPENDS_ON_DECISION*1..6` to everything built on those decisions | `decisions/invalidation.py` |
+| **Transactions** (`autocommit = False`, `commit()` / `rollback()`) | Each ingest, agent run, re-evaluation, and approval is one transaction. A failure halfway through an ingest leaves no fact, change event, or revision bump behind. The commit bookmark (`relate:<n>`) is returned on every ingest and shown in `/v1/health` | `graph/client.py`, `services/ingest.py`, `decisions/approval.py` |
+| **Vector index** (`CREATE VECTOR INDEX`, `db.index.vector.queryNodes`) | Every fact version carries an embedding. `/v1/search` finds facts by meaning, then walks the graph in the same Cypher statement to the fact's source record and to the decisions that rely on or watch it | `retrieval/search.py`, `retrieval/embeddings.py` |
+| **`classify()`** (plan a statement without running it) | The Cypher console and the `query_graph` MCP tool run only statements Relate classifies as reads (`r`). Writes, read-writes, and schema changes are refused before execution | `services/cypher.py` |
+| **Read-only opens** (`connect(..., read_only=True)`) | `scripts/query_store.py` inspects the store while the API is running and can never change it | `scripts/query_store.py` |
+| **Directory persistence** | The store above, committed to the repo | `data/medcontext.relate/` |
+
+Relate connections are thread-affine, so `GraphClient` owns a dedicated worker thread that FastAPI's thread pool
+calls into, and a re-entrant lock keeps other requests out of an open transaction. Concurrent approvals of the same
+decision are tested: exactly one wins and the rest get `status_approved`.
+
+The embeddings are deliberately simple: hashed words, word pairs, and character trigrams, with a small clinical
+synonym table, so "kidney function" finds eGFR and "blood thinner" finds warfarin. They need no model download and
+no API key, and they give the same results on every machine. Swapping in a learned embedding model only means
+changing `embed()` and the index dimension.
 
 ## Setup and run
 
@@ -96,9 +111,17 @@ Open http://localhost:5173, then **Open the app**. To see invalidation:
    **Re-evaluate** produces v2, which flags the allergy against her amoxicillin-clavulanate order.
    v1 stays in the graph as `SUPERSEDED`.
 
-Stop the API and rerun `scripts/query_store.py`: the stale decisions, the new allergy version, and the change
-event are all on disk. The reset icon (↺) in the header (or `scripts/build_store.py` with the API stopped) restores
-the original state.
+Then:
+
+4. Open **Query**. Under **Ask by meaning**, search "kidney function" or "blood thinner". Each hit shows its
+   similarity score, its source, and the decisions that use or watch it, with their live status.
+5. In the **Cypher console**, pick **Why a decision went stale** to see the allergy, the change event, and the
+   two decisions it invalidated. Try a write (`MATCH (d:Decision) SET d.status = 'APPROVED'`): Relate classifies it
+   as `rw` and it is refused.
+
+Everything you just did is on disk. Rerun `scripts/query_store.py` (it opens the store read-only, so the API can
+keep running) and the stale decisions, the new allergy version, and the change event are there. The reset icon (↺)
+in the header, or `scripts/build_store.py` with the API stopped, restores the original state.
 
 API docs are at http://localhost:8000/docs. Other entry points:
 
@@ -128,10 +151,12 @@ python -m mcp_server                       # MCP server (stdio); needs the API r
 | Version-bound human approval with atomic freshness re-check | ✅ real | `decisions/approval.py` |
 | Selective re-evaluation (re-run only the producing agent) | ✅ real | `services/revalidate.py` |
 | 3 demo agents: medication review, discharge planning, follow-up | ✅ real (deterministic, no LLM key needed) | `agents/` |
-| REST API, Python SDK, MCP server (7 tools) | ✅ real | `api/`, `sdk/python`, `mcp_server/` |
+| Vector search over facts, expanded through the graph | ✅ real (local hashed embeddings, no model download) | `retrieval/search.py` |
+| Read-only Cypher console (UI, REST, MCP) | ✅ real | `services/cypher.py`, `frontend/src/pages/QueryPage.tsx` |
+| REST API, Python SDK, MCP server (9 tools) | ✅ real | `api/`, `sdk/python`, `mcp_server/` |
 | Salesforce Health Cloud connector | ⚠️ **simulated** (synthetic CRM records, no API calls) | `connectors/salesforce.py` |
 | Live EHR (Epic/Oracle/MEDITECH) connectivity | ⏳ not yet: synthetic FHIR stands in | `connectors/fhir_connector.py` |
-| Optional LLM summaries, semantic retrieval | ⏳ not yet | |
+| Optional LLM summaries, learned embedding model | ⏳ not yet | |
 
 ## Measured results
 

@@ -43,3 +43,13 @@ export type IngestReport = {
   source_system: string; received: number; created: number; updated: number; unchanged: number
   rejected: any[]; review_items: any[]; change_events: string[]; invalidated_decisions: string[]; graph_revision: number
 }
+
+export interface DecisionRef { id: string; agent_id: string; status: DecisionStatus }
+export interface SearchHit {
+  id: string; patient_id: string; patient_name: string; label: string; domain: string; display: string
+  value: string | null; unit: string | null; status: string | null; effective_at: string | null; version: number
+  score: number; source_system: string; source_id: string; series_count: number
+  used_by: DecisionRef[]; watched_by: DecisionRef[]
+}
+export interface SearchResponse { query: string; patient_id: string | null; k: number; results: SearchHit[]; latency_ms: number; index: string; embedding: string }
+export interface CypherResult { query_type: string; columns: string[]; rows: Record<string, any>[]; row_count: number; truncated: boolean; elapsed_ms: number }

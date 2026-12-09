@@ -23,6 +23,11 @@ class BaseAgent:
     def run(self, graph, patient_id: str, *, depends_on_decisions: Optional[list[str]] = None,
             version: int = 1, lineage_id: Optional[str] = None) -> dict:
         run_id = new_id("run")
+        # Snapshot, run, decision and its dependency edges commit as one Relate transaction.
+        with graph.transaction():
+            return self._run(graph, patient_id, run_id, depends_on_decisions, version, lineage_id)
+
+    def _run(self, graph, patient_id, run_id, depends_on_decisions, version, lineage_id) -> dict:
         pkg = build_context(graph, ContextRequest(patient_id=patient_id, agent_id=self.agent_id,
                                                   task=self.task, include=self.include))
         ctx = pkg.model_dump()

@@ -1,4 +1,4 @@
-import type { ChangeEvent, ContextPackage, Decision, GraphEdge, GraphNode, IngestReport, Patient, Scenario } from '../types'
+import type { ChangeEvent, ContextPackage, CypherResult, Decision, GraphEdge, GraphNode, IngestReport, Patient, Scenario, SearchResponse } from '../types'
 
 export class ApiError extends Error {
   constructor(public status: number, public body: any) { super(`HTTP ${status}`) }
@@ -13,7 +13,9 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
 const post = <T,>(path: string, data?: unknown) => req<T>(path, { method: 'POST', body: JSON.stringify(data ?? {}) })
 
 export const api = {
-  health: () => req<{ ok: boolean; revision: number; graph_path: string }>('/v1/health'),
+  health: () => req<{ ok: boolean; revision: number; graph_path: string; last_bookmark: string | null; transactions: { committed: number; rolled_back: number } }>('/v1/health'),
+  search: (q: string, patient_id?: string, k = 8) => req<SearchResponse>(`/v1/search?${new URLSearchParams({ q, k: String(k), ...(patient_id ? { patient_id } : {}) })}`),
+  cypher: (query: string, limit = 100) => post<CypherResult>('/v1/graph/query', { query, limit }),
   patients: (q?: string) => req<Patient[]>(`/v1/patients${q ? `?q=${encodeURIComponent(q)}` : ''}`),
   patient: (id: string) => req<{ patient: Patient; context: ContextPackage; decisions: Decision[] }>(`/v1/patients/${id}`),
   graph: (id: string, history = false) => req<{ nodes: GraphNode[]; edges: GraphEdge[] }>(`/v1/patients/${id}/graph?history=${history}`),

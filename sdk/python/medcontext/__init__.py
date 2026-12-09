@@ -85,6 +85,17 @@ class MedContext:
         return self._req("GET", "/v1/decisions", params=params)
 
     # patients, ingest, agents
+    def search(self, query: str, patient_id: Optional[str] = None, k: int = 8) -> dict:
+        """Vector search over current facts, with the decisions that rely on or watch each hit."""
+        params = {"q": query, "k": k}
+        if patient_id:
+            params["patient_id"] = patient_id
+        return self._req("GET", "/v1/search", params=params)
+
+    def cypher(self, query: str, params: Optional[dict] = None, limit: int = 100) -> dict:
+        """Run a read-only Cypher query against the graph."""
+        return self._req("POST", "/v1/graph/query", json={"query": query, "params": params or {}, "limit": limit})
+
     def patients(self) -> list[dict]:
         return self._req("GET", "/v1/patients")
 

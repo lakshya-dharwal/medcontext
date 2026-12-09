@@ -29,6 +29,11 @@ def revalidate(graph, decision_id: str) -> dict:
                 break
             cur = nxt
         upstream.append(cur)
+    with graph.transaction():  # new version + SUPERSEDES edge are atomic
+        return _rerun(graph, agent, old, upstream, decision_id)
+
+
+def _rerun(graph, agent, old: dict, upstream: list[str], decision_id: str) -> dict:
     result = agent.run(graph, old["patient_id"], depends_on_decisions=upstream, version=old["version"] + 1,
                        lineage_id=old.get("lineage_id") or old["id"])
     new_id = result["decision"]["id"]
