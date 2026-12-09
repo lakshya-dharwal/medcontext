@@ -61,6 +61,7 @@ export default function QueryPage() {
   const [q, setQ] = useState('kidney function')
   const [pid, setPid] = useState('pt-maria')
   const [hits, setHits] = useState<SearchResponse | null>(null)
+  const [searchErr, setSearchErr] = useState<string | null>(null)
   const [cy, setCy] = useState(EXAMPLES[0].q)
   const [res, setRes] = useState<CypherResult | null>(null)
   const [err, setErr] = useState<{ msg: string; type?: string } | null>(null)
@@ -68,7 +69,9 @@ export default function QueryPage() {
 
   async function ask(text = q, patient = pid) {
     if (!text.trim()) return
-    setHits(await api.search(text, patient || undefined, 6))
+    setSearchErr(null)
+    try { setHits(await api.search(text, patient || undefined, 6)) }
+    catch (e) { setHits(null); setSearchErr(e instanceof ApiError ? `Search failed (HTTP ${e.status}).` : 'Search failed. Is the API running?') }
   }
   async function run(text = cy) {
     setBusy(true); setErr(null)
@@ -78,7 +81,7 @@ export default function QueryPage() {
       setErr(e instanceof ApiError ? { msg: e.body?.error ?? `HTTP ${e.status}`, type: e.body?.query_type } : { msg: String(e) })
     } finally { setBusy(false) }
   }
-  useEffect(() => { ask(); run() }, [])
+  useEffect(() => { void ask(); void run() }, [])
 
   return (
     <div className="max-w-[1500px] mx-auto space-y-3">
@@ -92,20 +95,21 @@ export default function QueryPage() {
           <span className="eyebrow !text-[10px]">vector index · fact_embedding</span>
         </div>
         <div className="p-4 space-y-3">
-          <form className="flex flex-wrap gap-2" onSubmit={e => { e.preventDefault(); ask() }}>
+          <form className="flex flex-wrap gap-2" onSubmit={e => { e.preventDefault(); void ask() }}>
             <div className="relative flex-1 min-w-[260px]">
               <Search size={15} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-4" />
               <input className="input !pl-8" value={q} onChange={e => setQ(e.target.value)} placeholder="kidney function" />
             </div>
-            <select className="input !w-[220px]" value={pid} onChange={e => { setPid(e.target.value); ask(q, e.target.value) }}>
+            <select className="input !w-[220px]" value={pid} onChange={e => { setPid(e.target.value); void ask(q, e.target.value) }}>
               <option value="">All patients</option>
               {(pts.data ?? []).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
-            <button className="btn-primary">Search</button>
+            <button type="submit" className="btn-primary">Search</button>
           </form>
           <div className="flex flex-wrap gap-1.5">
-            {ASK.map(a => <button key={a} onClick={() => { setQ(a); ask(a) }} className={cx('h-7 px-2 rounded-md border text-[12px]', q === a ? 'bg-brand-50 border-brand-300 text-brand-800 font-medium' : 'border-line text-ink-3 hover:bg-canvas')}>{a}</button>)}
+            {ASK.map(a => <button type="button" key={a} onClick={() => { setQ(a); void ask(a) }} className={cx('h-7 px-2 rounded-md border text-[12px]', q === a ? 'bg-brand-50 border-brand-300 text-brand-800 font-medium' : 'border-line text-ink-3 hover:bg-canvas')}>{a}</button>)}
           </div>
+          {searchErr && <div className="rounded-md border border-brand-200 bg-brand-50 text-brand-800 px-3 py-2 text-[13px]">{searchErr}</div>}
           {hits && (
             <div className="border border-line rounded-md divide-y divide-line">
               {!hits.results.length && <div className="p-4 text-ink-3">No matching facts.</div>}
@@ -148,7 +152,7 @@ export default function QueryPage() {
           <div className="card-h"><span className="card-t">Example queries</span></div>
           <div className="divide-y divide-line">
             {EXAMPLES.map(x => (
-              <button key={x.label} onClick={() => { setCy(x.q); run(x.q) }} className={cx('w-full text-left px-4 py-2.5 text-[13px] hover:bg-canvas', cy === x.q && 'bg-brand-50 text-brand-800 font-medium')}>{x.label}</button>
+              <button type="button" key={x.label} onClick={() => { setCy(x.q); void run(x.q) }} className={cx('w-full text-left px-4 py-2.5 text-[13px] hover:bg-canvas', cy === x.q && 'bg-brand-50 text-brand-800 font-medium')}>{x.label}</button>
             ))}
           </div>
         </div>
@@ -160,9 +164,9 @@ export default function QueryPage() {
           <div className="p-4 space-y-3">
             <textarea className="input code !h-auto !py-2 leading-relaxed" rows={6} spellCheck={false} value={cy}
               onChange={e => setCy(e.target.value)}
-              onKeyDown={e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); run() } }} />
+              onKeyDown={e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); void run() } }} />
             <div className="flex items-center gap-2 flex-wrap">
-              <button className="btn-primary" onClick={() => run()} disabled={busy}><Play size={14} />{busy ? 'Running…' : 'Run'}</button>
+              <button type="button" className="btn-primary" onClick={() => void run()} disabled={busy}><Play size={14} />{busy ? 'Running…' : 'Run'}</button>
               {res && <><Badge tone="ok" mono>query type: {res.query_type}</Badge><Badge mono>{res.row_count} rows</Badge><Badge mono>{res.elapsed_ms} ms</Badge>{res.truncated && <Badge tone="warn">showing first {res.rows.length}</Badge>}</>}
             </div>
             {err && (
