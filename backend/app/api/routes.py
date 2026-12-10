@@ -7,6 +7,7 @@ from typing import Optional
 from fastapi import APIRouter, Body, HTTPException, Request
 from fastapi.responses import JSONResponse
 
+from app.agents.claude_agent import ClaudeAgentError
 from app.agents.registry import AGENTS
 from app.connectors.fhir_connector import SyntheticFHIRConnector
 from app.connectors.salesforce import SimulatedSalesforceConnector
@@ -155,7 +156,34 @@ def run_agent(request: Request, body: AgentRunRequest):
     agent = AGENTS.get(body.agent_id)
     if not agent:
         raise HTTPException(404, f"unknown demo agent {body.agent_id}")
+    if getattr(agent, "uses_llm", False):
+        st = agent.status()
+        if not st["available"]:
+            raise HTTPException(503, st["reason"])
+        try:
+            return agent.run(G(request), body.patient_id, depends_on_decisions=body.depends_on_decisions)
+        except ClaudeAgentError as e:
+            raise HTTPException(502, str(e))
     return agent.run(G(request), body.patient_id, depends_on_decisions=body.depends_on_decisions)
+
+
+@router.get("/agents/claude/status")
+def claude_status():
+    return AGENTS["claude_medication_review"].status()
+
+
+@router.get("/runs/{run_id}")
+def agent_run(request: Request, run_id: str):
+    """One agent run, including an LLM agent's tool-call trace."""
+    r = G(request).one("""MATCH (r:AgentRun {id:$id}) RETURN r.id AS id, r.agent_id AS agent_id,
+                          r.patient_id AS patient_id, r.started_at AS started_at, r.finished_at AS finished_at,
+                          r.model AS model, r.latency_ms AS latency_ms, r.trace_json AS trace_json,
+                          r.input_tokens AS input_tokens, r.output_tokens AS output_tokens""", {"id": run_id})
+    if not r:
+        raise HTTPException(404, "run not found")
+    import json as _json
+    r["trace"] = _json.loads(r.pop("trace_json") or "[]")
+    return r
 
 
 @router.get("/agents/{agent_id}/memory")
@@ -225,10 +253,18 @@ def reject_decision(request: Request, did: str, body: RejectRequest = Body(defau
 
 @router.post("/decisions/{did}/revalidate")
 def revalidate_decision(request: Request, did: str):
+    d = get_decision(G(request), did)
+    agent = AGENTS.get(d["agent_id"]) if d else None
+    if agent is not None and getattr(agent, "uses_llm", False):
+        st = agent.status()
+        if not st["available"]:
+            raise HTTPException(503, st["reason"])
     try:
         return revalidate(G(request), did)
     except CannotRevalidate as e:
         raise HTTPException(409, str(e))
+    except ClaudeAgentError as e:
+        raise HTTPException(502, str(e))
 
 
 # ---- events, integrations, demo, metrics -------------------------------------------

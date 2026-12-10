@@ -29,6 +29,13 @@ def revalidate(graph, decision_id: str) -> dict:
                 break
             cur = nxt
         upstream.append(cur)
+    if getattr(agent, "uses_llm", False):
+        # An LLM run takes seconds: it reads outside a transaction and writes its own decision atomically.
+        # Only the SUPERSEDES link is added here, so the graph is never locked for the whole model call.
+        result = agent.run(graph, old["patient_id"], depends_on_decisions=upstream, version=old["version"] + 1,
+                           lineage_id=old.get("lineage_id") or old["id"])
+        with graph.transaction():
+            return _link(graph, result, decision_id)
     with graph.transaction():  # new version + SUPERSEDES edge are atomic
         return _rerun(graph, agent, old, upstream, decision_id)
 
@@ -36,6 +43,10 @@ def revalidate(graph, decision_id: str) -> dict:
 def _rerun(graph, agent, old: dict, upstream: list[str], decision_id: str) -> dict:
     result = agent.run(graph, old["patient_id"], depends_on_decisions=upstream, version=old["version"] + 1,
                        lineage_id=old.get("lineage_id") or old["id"])
+    return _link(graph, result, decision_id)
+
+
+def _link(graph, result: dict, decision_id: str) -> dict:
     new_id = result["decision"]["id"]
     graph.run("""MATCH (n:Decision {id:$new}), (o:Decision {id:$old})
                  SET o.status='SUPERSEDED', o.updated_at=$now

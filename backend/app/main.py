@@ -26,6 +26,11 @@ async def lifespan(app: FastAPI):
     if settings.seed_on_start and (empty or settings.graph_path == ":memory:"):
         result = seed(graph)
         log.info("seeded demo graph: %s decisions", len(result["decisions"]))
+    # Agents added after a store was built (e.g. the Claude agent) are registered once; no write if present.
+    from app.agents.registry import AGENTS, register_builtin_agents
+    known = {r["id"] for r in graph.run("MATCH (a:Agent) RETURN a.id AS id")}
+    if set(AGENTS) - known:
+        register_builtin_agents(graph)
     log.info("graph ready at %s (revision %s)", settings.graph_path, Repository(graph).revision())
     app.state.graph = graph
     yield

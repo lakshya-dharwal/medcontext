@@ -1,8 +1,10 @@
+from app.agents.claude_agent import ClaudeMedicationAgent
 from app.agents.discharge import DischargePlanningAgent
 from app.agents.followup import FollowUpAgent
 from app.agents.medication import MedicationReviewAgent
 
-AGENTS = {a.agent_id: a for a in (MedicationReviewAgent(), DischargePlanningAgent(), FollowUpAgent())}
+AGENTS = {a.agent_id: a for a in (MedicationReviewAgent(), DischargePlanningAgent(), FollowUpAgent(),
+                                   ClaudeMedicationAgent())}
 
 
 def register_builtin_agents(graph) -> None:

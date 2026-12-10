@@ -1,5 +1,6 @@
-import { Bot } from 'lucide-react'
+import { Bot, Sparkles } from 'lucide-react'
 import { useState } from 'react'
+import { useApi } from '../hooks/useApi'
 import { useNavigate } from 'react-router-dom'
 import { notifyChanged } from '../hooks/useApi'
 import { api } from '../services/api'
@@ -15,6 +16,7 @@ export default function AgentRunButtons({ patientId, upstream }: { patientId: st
   const [busy, setBusy] = useState<string | null>(null)
   const toast = useToast()
   const nav = useNavigate()
+  const { data: claude } = useApi(() => api.claudeStatus())
   async function run(id: string) {
     setBusy(id)
     try {
@@ -33,6 +35,10 @@ export default function AgentRunButtons({ patientId, upstream }: { patientId: st
           <Bot size={14} />{busy === a.id ? 'Running…' : a.label}
         </button>
       ))}
+      <button className="btn-primary" disabled={!!busy || !claude?.available} onClick={() => run('claude_medication_review')}
+        title={claude?.available ? `Runs ${claude.model} with MedContext tools` : claude?.reason}>
+        <Sparkles size={14} />{busy === 'claude_medication_review' ? 'Claude is reviewing…' : 'Claude review'}
+      </button>
     </div>
   )
 }
