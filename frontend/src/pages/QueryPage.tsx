@@ -44,7 +44,7 @@ ORDER BY score DESC LIMIT 8` },
 
 function Cell({ v }: { v: any }) {
   if (v === null || v === undefined) return <span className="text-ink-4">null</span>
-  if (Array.isArray(v)) return <span className="flex flex-wrap gap-1">{v.length ? v.map((x, i) => <span key={i} className="code text-[11px] px-1.5 rounded bg-canvas border border-line"><Cell v={x} /></span>) : <span className="text-ink-4">[]</span>}</span>
+  if (Array.isArray(v)) return <span className="flex flex-wrap gap-1">{v.length ? v.map((x, i) => <span key={i} className="code text-[11px] px-1.5 rounded bg-surface-2 border border-line"><Cell v={x} /></span>) : <span className="text-ink-4">[]</span>}</span>
   if (typeof v === 'object') {
     if (v._kind === 'node') return <span className="code text-[11px]"><span className="text-brand-700">(:{v.labels.join(':')}</span> {v.properties.id ?? v.properties.display ?? ''}<span className="text-brand-700">)</span></span>
     if (v._kind === 'relationship') return <span className="code text-[11px] text-brand-700">-[:{v.type}]-&gt;</span>
@@ -107,7 +107,7 @@ export default function QueryPage() {
             <button type="submit" className="btn-primary">Search</button>
           </form>
           <div className="flex flex-wrap gap-1.5">
-            {ASK.map(a => <button type="button" key={a} onClick={() => { setQ(a); void ask(a) }} className={cx('h-7 px-2 rounded-md border text-[12px]', q === a ? 'bg-brand-50 border-brand-300 text-brand-800 font-medium' : 'border-line text-ink-3 hover:bg-canvas')}>{a}</button>)}
+            {ASK.map(a => <button type="button" key={a} onClick={() => { setQ(a); void ask(a) }} className={cx(q === a ? 'chip-on' : 'chip-off')}>{a}</button>)}
           </div>
           {searchErr && <div className="rounded-md border border-brand-200 bg-brand-50 text-brand-800 px-3 py-2 text-[13px]">{searchErr}</div>}
           {hits && (
@@ -117,7 +117,7 @@ export default function QueryPage() {
                 <div key={h.id} className="px-3 py-2.5 grid grid-cols-[64px_1fr_auto] gap-3 items-start">
                   <div>
                     <div className="code text-[12px] font-semibold">{h.score.toFixed(3)}</div>
-                    <div className="h-1 rounded bg-canvas mt-1 overflow-hidden"><div className="h-full bg-brand-500" style={{ width: `${Math.max(0, Math.min(1, h.score)) * 100}%` }} /></div>
+                    <div className="h-1 rounded bg-surface-2 mt-1 overflow-hidden"><div className="h-full bg-brand-500" style={{ width: `${Math.max(0, Math.min(1, h.score)) * 100}%` }} /></div>
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -139,7 +139,7 @@ export default function QueryPage() {
                   </div>
                 </div>
               ))}
-              <div className="px-3 py-2 text-[11px] text-ink-3 code flex gap-3 flex-wrap bg-[#FAFAFB]">
+              <div className="px-3 py-2 text-[11px] text-ink-3 code flex gap-3 flex-wrap bg-surface-2">
                 <span>{hits.latency_ms} ms</span><span>{hits.embedding}</span>
               </div>
             </div>
@@ -152,7 +152,7 @@ export default function QueryPage() {
           <div className="card-h"><span className="card-t">Example queries</span></div>
           <div className="divide-y divide-line">
             {EXAMPLES.map(x => (
-              <button type="button" key={x.label} onClick={() => { setCy(x.q); void run(x.q) }} className={cx('w-full text-left px-4 py-2.5 text-[13px] hover:bg-canvas', cy === x.q && 'bg-brand-50 text-brand-800 font-medium')}>{x.label}</button>
+              <button type="button" key={x.label} onClick={() => { setCy(x.q); void run(x.q) }} className={cx('w-full text-left px-4 py-2.5 text-[13px] hover:bg-surface-2', cy === x.q && 'bg-brand-500/10 text-brand-600 font-medium')}>{x.label}</button>
             ))}
           </div>
         </div>

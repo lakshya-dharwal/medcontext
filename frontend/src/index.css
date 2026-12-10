@@ -2,29 +2,84 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Design tokens. Linear-inspired: near-neutral greys, hairlines, one red accent. Values are RGB channels. */
 @layer base {
-  html { -webkit-font-smoothing: antialiased; }
+  :root {
+    --canvas: 247 247 248;      /* app background behind the main panel */
+    --surface: 255 255 255;     /* panels, cards */
+    --surface-2: 244 244 245;   /* hover, inset */
+    --surface-3: 236 236 238;   /* pressed, selected */
+    --line: 229 229 232;
+    --line-strong: 210 210 215;
+    --ink: 18 18 20;
+    --ink-2: 63 63 70;
+    --ink-3: 113 113 122;
+    --ink-4: 161 161 170;
+    --brand-50: 254 242 242; --brand-100: 254 228 228; --brand-200: 252 202 203; --brand-300: 248 160 162;
+    --brand-400: 240 106 110; --brand-500: 229 72 77; --brand-600: 206 44 49; --brand-700: 170 36 41;
+    --brand-800: 136 30 35; --brand-900: 104 25 29;
+    --ok: 22 163 74; --warn: 217 119 6; --info: 59 130 246;
+    --shadow-card: 0 0 0 1px rgb(0 0 0 / .05), 0 1px 2px rgb(0 0 0 / .04);
+    --shadow-pop: 0 0 0 1px rgb(0 0 0 / .06), 0 16px 40px -12px rgb(0 0 0 / .22);
+    --dot: 212 212 216;
+    color-scheme: light;
+  }
+  .dark {
+    --canvas: 9 9 11;
+    --surface: 17 17 20;
+    --surface-2: 25 25 29;
+    --surface-3: 34 34 39;
+    --line: 39 39 44;
+    --line-strong: 58 58 64;
+    --ink: 237 237 239;
+    --ink-2: 190 190 197;
+    --ink-3: 138 138 147;
+    --ink-4: 94 94 102;
+    /* Tints become translucent red washes; text shades get lighter so they read on dark. */
+    --brand-50: 46 20 22; --brand-100: 60 24 27; --brand-200: 88 32 36; --brand-300: 130 44 49;
+    --brand-400: 200 64 70; --brand-500: 235 82 87; --brand-600: 244 104 108; --brand-700: 255 138 141;
+    --brand-800: 255 168 170; --brand-900: 255 196 197;
+    --ok: 74 222 128; --warn: 251 191 36; --info: 96 165 250;
+    --shadow-card: 0 0 0 1px rgb(255 255 255 / .06);
+    --shadow-pop: 0 0 0 1px rgb(255 255 255 / .08), 0 20px 48px -12px rgb(0 0 0 / .7);
+    --dot: 44 44 50;
+    color-scheme: dark;
+  }
+  html { -webkit-font-smoothing: antialiased; font-feature-settings: 'cv11', 'ss01'; }
   body { @apply bg-canvas text-ink font-sans text-[13px]; }
-  ::selection { @apply bg-brand-100 text-brand-900; }
+  ::selection { @apply bg-brand-500/20; }
+  * { scrollbar-width: thin; scrollbar-color: rgb(var(--line-strong)) transparent; }
 }
 
 @layer components {
-  .eyebrow { @apply font-mono text-[11px] uppercase tracking-[0.12em] text-ink-3; }
-  .card { @apply bg-white rounded-lg shadow-card; }
-  .card-h { @apply flex items-center justify-between gap-3 px-4 py-3 border-b border-line; }
-  .card-t { @apply text-[14px] font-semibold text-ink; }
-  .btn { @apply inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-md text-[13px] font-medium border transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap; }
-  .btn-primary { @apply btn bg-brand-500 border-brand-500 text-white hover:bg-brand-600 hover:border-brand-600; }
-  .btn-neutral { @apply btn bg-white border-line text-ink-2 hover:bg-canvas; }
-  .btn-ghost { @apply btn border-transparent text-ink-2 hover:bg-canvas; }
+  .eyebrow { @apply font-mono text-[11px] uppercase tracking-[0.1em] text-ink-3; }
+  .card { @apply bg-surface rounded-xl border border-line; }
+  .card-h { @apply flex items-center justify-between gap-3 px-4 min-h-11 py-2 border-b border-line; }
+  .card-t { @apply text-[13px] font-medium text-ink; }
+  .btn { @apply inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-lg text-[13px] font-medium border transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap; }
+  .btn-primary { @apply btn bg-brand-500 border-brand-500 text-white hover:bg-brand-600 hover:border-brand-600 dark:hover:bg-brand-400 dark:hover:border-brand-400; }
+  .btn-neutral { @apply btn bg-surface border-line text-ink-2 hover:bg-surface-2 hover:text-ink; }
+  .btn-ghost { @apply btn border-transparent text-ink-3 hover:bg-surface-2 hover:text-ink; }
   .btn-mono { @apply inline-flex items-center gap-3 h-11 pl-4 pr-1.5 rounded-md font-mono text-[13px] uppercase tracking-[0.1em] transition-colors; }
-  .input { @apply h-8 w-full rounded-md border border-line bg-white px-2.5 text-[13px] outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-100; }
+  .input { @apply h-8 w-full rounded-lg border border-line bg-surface px-2.5 text-[13px] text-ink outline-none placeholder:text-ink-4 focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20; }
   .label { @apply block text-[12px] font-medium text-ink-3 mb-1; }
-  .tbl th { @apply text-left font-semibold text-[12px] text-ink-3 bg-[#FAFAFB] border-b border-line px-3 py-2 whitespace-nowrap; }
+  .tbl th { @apply text-left font-medium text-[12px] text-ink-3 border-b border-line px-3 h-9 whitespace-nowrap; }
   .tbl td { @apply px-3 py-2.5 border-b border-line align-top; }
-  .tbl tr:hover td { @apply bg-[#FAFAFB]; }
-  .link { @apply text-brand-600 hover:text-brand-700 hover:underline; }
+  .tbl tr:hover td { @apply bg-surface-2/60; }
+  .link { @apply text-ink hover:text-brand-600 underline-offset-2 hover:underline decoration-brand-500/40; }
+  .link-muted { @apply text-ink-3 hover:text-ink transition-colors; }
+  .callout { @apply flex items-start gap-2.5 rounded-xl border px-4 py-3 text-[13px] text-ink-2; }
+  .callout-warn { @apply callout bg-warn/[0.07] border-warn/30; }
+  .callout-stale { @apply callout bg-brand-500/[0.06] border-brand-500/30; }
+  .callout-info { @apply callout bg-info/[0.06] border-info/25; }
+  .chip { @apply h-7 px-2.5 rounded-lg border text-[12px] transition-colors; }
+  .chip-off { @apply chip border-line text-ink-3 hover:text-ink hover:bg-surface-2; }
+  .chip-on { @apply chip bg-brand-500/10 border-brand-500/40 text-brand-600 font-medium; }
   .code { @apply font-mono text-[12px]; }
+  .kbd { @apply inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded border border-line bg-surface-2 font-sans text-[10.5px] text-ink-3; }
+  .seg { @apply inline-flex items-center p-0.5 rounded-lg bg-surface-2 border border-line; }
+  .seg > button { @apply h-6 px-2.5 rounded-md text-[12px] text-ink-3 transition-colors; }
+  .seg > button[data-on='true'] { @apply bg-surface text-ink shadow-card; }
 }
 
 .react-flow__attribution { display: none; }

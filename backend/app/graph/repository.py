@@ -22,6 +22,16 @@ def now_iso() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
+def clinical_now() -> str:
+    """The reference time for clinical validity ("still active", "upcoming").
+
+    Audit timestamps (ingested_at, created_at, ...) always use now_iso(). Only questions about the
+    patient's clinical state use this, so the synthetic demo can pin it (see config.DEMO_CLINICAL_NOW).
+    """
+    from app.config import settings
+    return settings.clinical_now or now_iso()
+
+
 def new_id(prefix: str) -> str:
     return f"{prefix}_{uuid.uuid4().hex[:10]}"
 

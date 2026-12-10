@@ -24,7 +24,7 @@ function AgentCard({ a, patients }: { a: any; patients: { id: string; name: stri
   return (
     <div className="card flex flex-col">
       <div className="p-4 border-b border-line">
-        <div className="flex items-center gap-2"><div className="w-8 h-8 rounded-md bg-ink text-white grid place-items-center"><Bot size={16} /></div>
+        <div className="flex items-center gap-2"><div className="w-8 h-8 rounded-xl bg-brand-500/10 text-brand-600 grid place-items-center"><Bot size={16} /></div>
           <div><div className="font-semibold text-[14px]">{a.name}</div><div className="code text-[11px] text-ink-3">{a.id} · {a.runs} runs</div></div></div>
         <p className="text-ink-3 mt-2 leading-relaxed">{a.description}</p>
         <div className="flex flex-wrap gap-1 mt-2">{(a.domains ?? []).map((d: string) => <Badge key={d} mono>{d}</Badge>)}</div>
@@ -39,7 +39,7 @@ function AgentCard({ a, patients }: { a: any; patients: { id: string; name: stri
         <div className="px-4 pt-3 eyebrow !text-[10px]">Decision memory</div>
         <div className="divide-y divide-line">
           {(mem.data?.decisions ?? []).slice(0, 5).map(d => (
-            <Link key={d.id} to={`/app/decisions/${d.id}`} className="block px-4 py-2 hover:bg-canvas">
+            <Link key={d.id} to={`/app/decisions/${d.id}`} className="block px-4 py-2 hover:bg-surface-2">
               <div className="flex justify-between gap-2"><span className="truncate">{d.title}</span><StatusPill status={d.status} /></div>
               <div className="text-[11.5px] text-ink-3">{d.patient_name} · {ago(d.created_at)}</div>
             </Link>
