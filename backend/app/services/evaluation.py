@@ -19,14 +19,19 @@ def _scenario(sid):
     return next(s for s in fixtures.SCENARIOS if s["id"] == sid)
 
 
-def apply_scenario(graph, sc: dict):
-    from app.services.ingest import ingest_fhir
+def scenario_payload(sc: dict) -> tuple[dict, str, str]:
+    """(FHIR payload, source_system, extraction) for a demo scenario."""
     if sc.get("crm"):
         sf = SimulatedSalesforceConnector()
-        return ingest_fhir(graph, sf.normalize(sc["crm"]), source_system=sf.source_system,
-                           extraction="simulated_connector")
-    return ingest_fhir(graph, {"resourceType": "Bundle", "entry": [{"resource": r} for r in sc["resources"]]},
-                       source_system=sc["source_system"])
+        return sf.normalize(sc["crm"]), sf.source_system, "simulated_connector"
+    return ({"resourceType": "Bundle", "entry": [{"resource": r} for r in sc["resources"]]},
+            sc["source_system"], "structured")
+
+
+def apply_scenario(graph, sc: dict):
+    from app.services.ingest import ingest_fhir
+    payload, source_system, extraction = scenario_payload(sc)
+    return ingest_fhir(graph, payload, source_system=source_system, extraction=extraction)
 
 
 def run_eval(iterations: int = 40) -> dict:

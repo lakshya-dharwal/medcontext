@@ -39,6 +39,16 @@ export type ChangeEvent = {
 export type GraphNode = { id: string; type: string; label: string; data: Record<string, any> }
 export type GraphEdge = { source: string; target: string; type: string }
 export type Scenario = { id: string; title: string; patient_id: string; source_system: string; description: string }
+export type WhatIfImpact = {
+  decision_id: string; agent_id: string; patient_id: string; kind: 'direct' | 'downstream'; reason?: string
+  before: { title: string; critical: string[] }
+  after: { title: string; critical: string[]; proposed_action?: string } | null
+  after_error?: string
+}
+export type WhatIfResult = {
+  would_create: number; would_update: number; unchanged: number; rejected: any[]; review_items: any[]
+  would_be_revision: number; invalidated: WhatIfImpact[]; persisted: false
+}
 export type IngestReport = {
   source_system: string; received: number; created: number; updated: number; unchanged: number
   rejected: any[]; review_items: any[]; change_events: string[]; invalidated_decisions: string[]; graph_revision: number

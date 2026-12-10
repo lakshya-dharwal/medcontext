@@ -14,7 +14,8 @@ def patient_graph(graph, pid: str, include_history: bool = False) -> dict:
             RETURN f.id AS id, f.label AS type, coalesce(f.display, f.code) AS label, f.domain AS domain,
                    f.status AS status, f.value AS value, f.unit AS unit, f.effective_at AS effective_at,
                    f.source_system AS source_system, f.version AS version, f.superseded_at AS superseded_at,
-                   f.verification_status AS verification_status, f.revision AS revision, type(r) AS rel""",
+                   f.verification_status AS verification_status, f.revision AS revision, f.ingested_at AS ingested_at,
+                   f.valid_from AS valid_from, f.valid_to AS valid_to, type(r) AS rel""",
         {"id": pid})
     if not include_history:
         facts = _compact(facts)
@@ -41,10 +42,13 @@ def patient_graph(graph, pid: str, include_history: bool = False) -> dict:
             nodes.append({"id": mid, "type": "Medication", "label": (m["display"] or m["code"]).split(" ")[0],
                           "data": {"code": m["code"], "display": m["display"], "shared_concept": True}})
         edges.append({"source": m["f"], "target": mid, "type": "REFERS_TO"})
+    # With history, superseded decision versions are kept so the time machine can show them.
+    dec_filter = "" if include_history else "WHERE d.status <> 'SUPERSEDED'"
     decs = graph.run(
-        """MATCH (d:Decision {patient_id:$id}) WHERE d.status <> 'SUPERSEDED'
+        f"""MATCH (d:Decision {{patient_id:$id}}) {dec_filter}
            RETURN d.id AS id, d.title AS label, d.status AS status, d.agent_id AS agent_id,
-                  d.watch_domains AS watch, d.version AS version""", {"id": pid})
+                  d.watch_domains AS watch, d.version AS version, d.created_at AS created_at,
+                  d.updated_at AS updated_at, d.context_revision AS context_revision""", {"id": pid})
     dec_ids = {d["id"] for d in decs}
     for d in decs:
         nodes.append({"id": d["id"], "type": "Decision", "label": d["label"], "data": d})

@@ -21,11 +21,12 @@ from app.retrieval.context_builder import METRICS, build_context, context_by_id
 from app.retrieval.search import search as hybrid_search
 from app.services import fixtures
 from app.services.cypher import QueryRejected, run_readonly
-from app.services.evaluation import apply_scenario, run_eval
+from app.services.evaluation import apply_scenario, run_eval, scenario_payload
 from app.services.graph_view import patient_graph
 from app.services.ingest import ingest_fhir
 from app.services.revalidate import CannotRevalidate, revalidate
 from app.services.seed import seed
+from app.services.whatif import preview as whatif_preview
 
 router = APIRouter(prefix="/v1")
 
@@ -275,6 +276,27 @@ def apply(request: Request, sid: str):
     if not sc:
         raise HTTPException(404, "unknown scenario")
     return apply_scenario(G(request), sc)
+
+
+@router.post("/what-if")
+def what_if(request: Request, body: dict = Body(...)):
+    """Preview a record's impact without saving it.
+
+    Body: {"scenario_id": "..."} or {"resources": [FHIR resources], "source_system": "..."}.
+    Runs the real ingest + invalidation + agent re-runs in a Relate transaction, then rolls it back.
+    """
+    if body.get("scenario_id"):
+        sc = next((s for s in fixtures.SCENARIOS if s["id"] == body["scenario_id"]), None)
+        if not sc:
+            raise HTTPException(404, "unknown scenario")
+        payload, source_system, extraction = scenario_payload(sc)
+    elif body.get("resources"):
+        payload = {"resourceType": "Bundle", "entry": [{"resource": r} for r in body["resources"]]}
+        source_system, extraction = body.get("source_system") or "synthetic_fhir", "structured"
+    else:
+        raise HTTPException(422, "provide scenario_id or resources")
+    return whatif_preview(G(request), payload, source_system=source_system, extraction=extraction,
+                          rerun=body.get("rerun", True))
 
 
 @router.post("/demo/reset")

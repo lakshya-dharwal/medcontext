@@ -83,3 +83,6 @@
 }
 
 .react-flow__attribution { display: none; }
+
+/* Time machine: nodes glide to their new positions as the graph grows. */
+.mc-timemachine .react-flow__node { transition: transform 450ms cubic-bezier(.2,.8,.2,1), opacity 300ms; }

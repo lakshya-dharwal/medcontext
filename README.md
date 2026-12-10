@@ -63,7 +63,13 @@ a penicillin allergy documented later still invalidates it, along with the disch
 | **Vector index** (`CREATE VECTOR INDEX`, `db.index.vector.queryNodes`) | Every fact version carries an embedding. `/v1/search` finds facts by meaning, then walks the graph in the same Cypher statement to the fact's source record and to the decisions that rely on or watch it | `retrieval/search.py`, `retrieval/embeddings.py` |
 | **`classify()`** (plan a statement without running it) | The Cypher console and the `query_graph` MCP tool run only statements Relate classifies as reads (`r`). Writes, read-writes, and schema changes are refused before execution | `services/cypher.py` |
 | **Read-only opens** (`connect(..., read_only=True)`) | `scripts/query_store.py` inspects the store while the API is running and can never change it | `scripts/query_store.py` |
+| **Rollback** as a feature | **What-if preview:** a record that hasn't arrived yet runs through the real ingest, invalidation and agent re-runs inside one transaction, which is then rolled back. You see exactly which decisions would go stale and what each agent would conclude instead, and nothing is saved (`POST /v1/what-if`) | `services/whatif.py` |
 | **Directory persistence** | The store above, committed to the repo | `data/medcontext.relate/` |
+
+**Time machine.** Because every fact keeps both its clinical time and its system time, the graph page can replay a
+patient through time. A fact that had happened but hadn't reached MedContext yet shows as *not yet known*: it was
+true for the patient, but no agent could have seen it. Scrub to the moment an agent decided, and you see what it
+knew next to what was actually true, then watch the late result arrive and the decision go stale.
 
 Relate connections are thread-affine, so `GraphClient` owns a dedicated worker thread that FastAPI's thread pool
 calls into, and a re-entrant lock keeps other requests out of an open transaction. Concurrent approvals of the same

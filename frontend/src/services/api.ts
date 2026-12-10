@@ -1,4 +1,4 @@
-import type { ChangeEvent, ContextPackage, CypherResult, Decision, GraphEdge, GraphNode, IngestReport, Patient, Scenario, SearchResponse } from '../types'
+import type { ChangeEvent, ContextPackage, CypherResult, Decision, GraphEdge, GraphNode, IngestReport, Patient, Scenario, SearchResponse, WhatIfResult } from '../types'
 
 export class ApiError extends Error {
   constructor(public status: number, public body: any) { super(`HTTP ${status}`) }
@@ -34,6 +34,8 @@ export const api = {
   events: (patient_id?: string) => req<ChangeEvent[]>(`/v1/events${patient_id ? `?patient_id=${patient_id}` : ''}`),
   scenarios: () => req<Scenario[]>('/v1/demo/scenarios'),
   applyScenario: (id: string) => post<IngestReport>(`/v1/demo/scenarios/${id}/apply`),
+  whatIf: (body: { scenario_id?: string; resources?: any[] }) => post<WhatIfResult>('/v1/what-if', body),
+  ingestFhir: (resource: any) => post<IngestReport>('/v1/ingest/fhir', resource),
   reset: () => post<any>('/v1/demo/reset'),
   metrics: () => req<any>('/v1/metrics'),
   integrations: () => req<any[]>('/v1/integrations'),
