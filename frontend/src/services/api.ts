@@ -1,4 +1,4 @@
-import type { ChangeEvent, ContextPackage, CypherResult, Decision, GraphEdge, GraphNode, IngestReport, Patient, Scenario, SearchResponse, WhatIfResult } from '../types'
+import type { ChangeEvent, ContextPackage, CypherResult, Decision, GraphEdge, GraphNode, IngestReport, Patient, Scenario, SearchResponse, WhatIfResult, AgentRun } from '../types'
 
 export class ApiError extends Error {
   constructor(public status: number, public body: any) { super(`HTTP ${status}`) }
@@ -25,6 +25,8 @@ export const api = {
   agents: () => req<any[]>('/v1/agents'),
   runAgent: (agent_id: string, patient_id: string, depends_on_decisions: string[] = []) =>
     post<{ run_id: string; context: ContextPackage; decision: Decision }>('/v1/agents/run', { agent_id, patient_id, depends_on_decisions }),
+  run: (id: string) => req<AgentRun>(`/v1/runs/${id}`),
+  claudeStatus: () => req<{ available: boolean; model: string; reason?: string }>('/v1/agents/claude/status'),
   agentMemory: (id: string) => req<{ episodic: any[]; decisions: Decision[] }>(`/v1/agents/${id}/memory`),
   decisions: (params: Record<string, string> = {}) => req<Decision[]>(`/v1/decisions?${new URLSearchParams(params)}`),
   decision: (id: string) => req<Decision>(`/v1/decisions/${id}`),

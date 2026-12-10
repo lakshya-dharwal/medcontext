@@ -1,6 +1,7 @@
 import { CheckCircle2, ClipboardCheck, RefreshCw, ShieldAlert, XCircle } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import AgentTrace from '../components/AgentTrace'
 import { useToast } from '../components/Toast'
 import { Badge, LifecyclePath, RecordHeader, SeverityIcon, Spinner, StatusPill, fmtDate } from '../components/ui'
 import { notifyChanged, useApi } from '../hooks/useApi'
@@ -104,6 +105,7 @@ export default function DecisionDetail() {
                 {d.downstream_decisions.map(u => <Link key={u} to={`/app/decisions/${u}`} className="link code block">{u}</Link>)}</div>}
             </div>
           </div>
+          {d.agent_id === 'claude_medication_review' && d.run_id && <AgentTrace runId={d.run_id} />}
           <div className="card">
             <div className="card-h"><span className="card-t">Audit trail</span></div>
             <div className="p-4 space-y-2 text-[12.5px]">

@@ -48,7 +48,11 @@ def preview(graph, payload: dict, *, source_system: str = "synthetic_fhir", extr
                 impact = {"decision_id": d["id"], "agent_id": d["agent_id"], "patient_id": d["patient_id"],
                           "kind": "direct" if d in direct else "downstream",
                           "reason": d.get("stale_reason"), "before": before, "after": None}
-                if rerun:
+                from app.agents.registry import AGENTS
+                if rerun and getattr(AGENTS.get(d["agent_id"]), "uses_llm", False):
+                    # A model call inside a held transaction would lock the graph; it re-runs on apply instead.
+                    impact["after_error"] = "LLM agent: re-run it after the record is applied."
+                elif rerun:
                     try:
                         new = revalidate(graph, d["id"])["decision"]
                         impact["after"] = {"title": new["title"], "critical": _critical(new),

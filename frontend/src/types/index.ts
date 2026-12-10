@@ -39,6 +39,10 @@ export type ChangeEvent = {
 export type GraphNode = { id: string; type: string; label: string; data: Record<string, any> }
 export type GraphEdge = { source: string; target: string; type: string }
 export type Scenario = { id: string; title: string; patient_id: string; source_system: string; description: string }
+export type AgentRun = {
+  id: string; agent_id: string; patient_id: string; model?: string; latency_ms?: number
+  input_tokens?: number; output_tokens?: number; trace: { tool: string; args: Record<string, any>; result_chars: number; at: string }[]
+}
 export type WhatIfImpact = {
   decision_id: string; agent_id: string; patient_id: string; kind: 'direct' | 'downstream'; reason?: string
   before: { title: string; critical: string[] }

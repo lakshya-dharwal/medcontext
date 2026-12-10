@@ -137,6 +137,24 @@ backend/.venv/bin/python benchmarks/run.py # evaluation suite
 python -m mcp_server                       # MCP server (stdio); needs the API running
 ```
 
+### Claude as a MedContext agent
+
+The fourth agent is Claude itself. It sees the patient only through three MedContext tools:
+`get_patient_context`, `search_patient_record` and `record_decision`. Its decision is stored like any other:
+it watches the domains Claude asked for and cites only fact ids the tools returned (a made-up id is refused
+and Claude is asked to fix it). When a new allergy or lab lands, Claude's decision goes stale with the rest,
+and **Re-evaluate** runs Claude again on the new graph. The decision page shows the tool-call trace, tokens and time.
+
+```bash
+pip install "anthropic>=2"   # or: pip install -e "backend[llm]"
+ant auth login               # or set ANTHROPIC_API_KEY
+```
+
+Without credentials the **Claude review** button stays disabled and says why. What-if previews never call the
+model (a model call inside a held transaction would lock the graph); Claude re-runs after the change is applied.
+The same loop works from Claude Desktop or Claude Code through the MCP server (`python -m mcp_server`), using
+`get_patient_context` and `record_agent_decision`.
+
 ## Where the data lives
 
 - **Store:** [`data/medcontext.relate/`](data/medcontext.relate) (Relate directory mode: `manifest.json`, `nodes/*.parquet`, `relationships/*.parquet`, `wal/`, and the index definitions in `.relate/schema/schema.cypher`).
@@ -163,7 +181,8 @@ python -m mcp_server                       # MCP server (stdio); needs the API r
 | REST API, Python SDK, MCP server (9 tools) | ✅ real | `api/`, `sdk/python`, `mcp_server/` |
 | Salesforce Health Cloud connector | ⚠️ **simulated** (synthetic CRM records, no API calls) | `connectors/salesforce.py` |
 | Live EHR (Epic/Oracle/MEDITECH) connectivity | ⏳ not yet: synthetic FHIR stands in | `connectors/fhir_connector.py` |
-| Optional LLM summaries, learned embedding model | ⏳ not yet | |
+| Claude medication review agent (`claude-opus-5-5`, tool use over MedContext) | ✅ real, optional; needs Anthropic credentials. CI tests it with a scripted model | `agents/claude_agent.py` |
+| Learned embedding model | ⏳ not yet | |
 
 ## Measured results
 
