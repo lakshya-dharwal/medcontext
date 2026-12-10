@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from app.agents.base import BaseAgent, facts_in, name
-from app.graph.repository import now_iso
+from app.graph.repository import clinical_now
 from app.models.schemas import Finding
 
 
@@ -20,7 +20,7 @@ class FollowUpAgent(BaseAgent):
         if not (appts or comms or refs):
             return ("Follow-up: abstained", "No appointments, referrals or communications in context.",
                     [Finding(severity="info", text="Abstained: nothing to follow up on.")], [], True, None)
-        now = now_iso()
+        now = clinical_now()
         findings, evidence = [], []
         for a in appts:
             st = (a.get("status") or "").lower()

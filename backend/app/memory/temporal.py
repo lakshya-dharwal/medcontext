@@ -55,8 +55,8 @@ def is_active(fact: dict, at: Optional[str] = None) -> bool:
     vt = fact.get("valid_to")
     if vt and (at is None or vt <= at):
         if at is None:
-            from app.graph.repository import now_iso
-            return vt > now_iso()
+            from app.graph.repository import clinical_now
+            return vt > clinical_now()
         return False
     return True
 
