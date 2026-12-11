@@ -66,3 +66,11 @@ def test_graph_endpoint(client):
     g = client.get("/v1/patients/pt-maria/graph").json()
     types = {n["type"] for n in g["nodes"]}
     assert {"Patient", "MedicationOrder", "Decision", "DependencyScope"} <= types
+
+
+def test_cors_allows_console_origin_only(client):
+    pre = {"Access-Control-Request-Method": "GET"}
+    ok = client.options("/v1/health", headers={"Origin": "http://localhost:5173", **pre})
+    assert ok.headers.get("access-control-allow-origin") == "http://localhost:5173"
+    bad = client.options("/v1/health", headers={"Origin": "https://evil.example", **pre})
+    assert "access-control-allow-origin" not in bad.headers

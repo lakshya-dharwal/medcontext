@@ -40,7 +40,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="MedContext", version="0.1.0",
               description="Graph-native clinical context and memory engine for healthcare AI agents",
               lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors_origins), allow_methods=["*"], allow_headers=["*"])
 app.include_router(router)
 
 
