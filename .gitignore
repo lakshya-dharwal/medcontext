@@ -10,6 +10,9 @@ data/*
 !data/medcontext.relate/
 !data/medcontext.relate/.relate/
 .relate.lock
+# Relate's storage-role markers are part of the committed store: without them it won't open.
+!data/medcontext.relate/.relate.lock
+!data/medcontext.relate/wal/.relate.lock
 .relate.writer
 .DS_Store
 frontend/.vite/
