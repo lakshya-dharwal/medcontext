@@ -5,6 +5,10 @@
 > Synthetic, fictional patient data only. MedContext detects *potentially outdated* decisions. It does not
 > determine whether a clinical recommendation is correct and is not a medical device.
 
+![Maria's medication review goes stale when a penicillin allergy arrives, approval is blocked, and the re-run flags the conflict](docs/media/medcontext-demo.gif)
+
+*A penicillin allergy is documented after Maria's medication review. Both decisions that relied on her allergy record go `STALE`, approval is blocked, and the re-run (v2) flags the allergy against her amoxicillin-clavulanate order.*
+
 ## Use case
 
 Hospitals are putting AI agents to work on medication review, discharge planning, and follow-up. Each agent
