@@ -115,7 +115,7 @@ backend/.venv/bin/python scripts/query_store.py "MATCH (d:Decision)-[:WATCHES]->
 Open http://localhost:5173, then **Open the app**. To see invalidation:
 
 1. Go to **Patients → Maria Alvarez**. Two decisions are pending review, and she has no allergy records.
-2. In **Simulate a clinical change** on the right, apply **New penicillin allergy documented**. Both decisions turn `STALE`, and the **Graph** tab
+2. In the **Simulate a clinical change** panel, click **Ingest** on **New penicillin allergy documented**. Both decisions turn `STALE`, and the **Graph** tab
    highlights the path from the allergy to the change event to the decisions.
 3. Open the medication review decision and try **Approve**. It's blocked with `409` (`status_stale`).
    **Re-evaluate** produces v2, which flags the allergy against her amoxicillin-clavulanate order.
@@ -127,7 +127,7 @@ Then:
    similarity score, its source, and the decisions that use or watch it, with their live status.
 5. In the **Cypher console**, pick **Why a decision went stale** to see the allergy, the change event, and the
    two decisions it invalidated. Try a write (`MATCH (d:Decision) SET d.status = 'APPROVED'`): Relate classifies it
-   as `rw` and it is refused.
+   as `w` and it is refused.
 
 Everything you just did is on disk. Rerun `scripts/query_store.py` (it opens the store read-only, so the API can
 keep running) and the stale decisions, the new allergy version, and the change event are there. The reset icon (↺)
