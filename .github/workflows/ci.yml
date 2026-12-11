@@ -9,6 +9,8 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install -e "backend[dev,llm]"
       - run: cd backend && python -m pytest -q
+      - name: Committed store opens from a fresh checkout
+        run: python scripts/query_store.py
   frontend:
     runs-on: ubuntu-latest
     steps:
