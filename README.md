@@ -164,6 +164,7 @@ The same loop works from Claude Desktop or Claude Code through the MCP server (`
 - **Store:** [`data/medcontext.relate/`](data/medcontext.relate) (Relate directory mode: `manifest.json`, `nodes/*.parquet`, `relationships/*.parquet`, `wal/`, and the index definitions in `.relate/schema/schema.cypher`).
 - **Rebuild it:** `backend/.venv/bin/python scripts/build_store.py` (stop the API first, since Relate allows one writer per store).
 - **Use a different store:** set `MEDCONTEXT_GRAPH_PATH` to another path, or to `:memory:` for a throwaway graph that is reseeded on every start.
+- **Other web front ends:** the API accepts browser requests only from the console's dev server. Add origins with `MEDCONTEXT_CORS_ORIGINS` (comma-separated).
 - **Demo date:** the synthetic data is written as of 9 Dec 2026, so clinical checks ("is this antibiotic course still running?", "is this appointment upcoming?") use that date, not today's. Audit timestamps still use the real clock. Set `MEDCONTEXT_CLINICAL_NOW` to another ISO time, or to an empty string for the real clock.
 - **Source data:** synthetic FHIR bundles and simulated CRM records are exported to [`datasets/`](datasets).
 

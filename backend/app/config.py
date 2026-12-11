@@ -13,6 +13,9 @@ DEFAULT_STORE = str(Path(__file__).resolve().parents[2] / "data" / "medcontext.r
 # result on any date. Set MEDCONTEXT_CLINICAL_NOW="" to use the real clock with real data.
 DEMO_CLINICAL_NOW = "2026-12-09T12:00:00Z"
 
+# The console's dev server.
+DEFAULT_CORS_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"
+
 
 def _bool(name: str, default: bool) -> bool:
     raw = os.getenv(name)
@@ -29,6 +32,11 @@ class Settings:
     tenant_id: str = os.getenv("MEDCONTEXT_TENANT", "demo")
     llm_provider: str = os.getenv("MEDCONTEXT_LLM_PROVIDER", "none")
     clinical_now: str = os.getenv("MEDCONTEXT_CLINICAL_NOW", DEMO_CLINICAL_NOW).strip()
+    # Browser origins allowed to call the API. The console reaches it through Vite's proxy (same
+    # origin), so this matters only for other web front ends. Comma-separated.
+    cors_origins: tuple[str, ...] = tuple(
+        o.strip() for o in os.getenv("MEDCONTEXT_CORS_ORIGINS", DEFAULT_CORS_ORIGINS).split(",") if o.strip()
+    )
 
 
 settings = Settings()
