@@ -2,6 +2,7 @@ import { ArrowRight, Github } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Wordmark } from '../components/Logo'
+import HeroLedger from '../components/HeroLedger'
 import { cx } from '../components/ui'
 
 const STAGES = ['Ingest & Resolve', 'Relate & Trace', 'Serve Context', 'Invalidate & Review']
@@ -119,22 +120,30 @@ export default function Landing() {
         </div>
       </header>
 
-      <section className="max-w-[1240px] mx-auto px-4 sm:px-6 pt-20 pb-10 text-center">
-        <div className="font-mono text-[13px] tracking-[0.14em] text-white/80">CLINICAL CONTEXT &amp; MEMORY FOR HEALTHCARE AI</div>
-        <h1 className="font-serif text-[44px] sm:text-[64px] lg:text-[76px] leading-[1.02] tracking-tight mt-6">
-          Every agent reads<br />the same <span className="text-brand-300">patient story</span>
-        </h1>
-        <p className="max-w-[640px] mx-auto mt-6 text-[17px] leading-relaxed text-white/75">
-          MedContext turns fragmented EHR, lab and CRM records into a temporal knowledge graph, serves cited context to every AI agent,
-          and flags their decisions the moment a patient's facts change.
-        </p>
-        <div className="mt-8 flex justify-center gap-3 flex-wrap">
-          <Link to="/app" className="btn-mono bg-night-4 hover:bg-[#474752] text-white">LAUNCH THE CONSOLE <ArrowBox /></Link>
-          <a href="#platform" className="btn-mono text-white hover:bg-white/5">SEE HOW IT WORKS <span className="w-8 h-8 rounded bg-night-4 grid place-items-center"><ArrowRight size={16} /></span></a>
+      <section className="relative overflow-hidden bg-[#0C0C0E] border-b border-white/5">
+        <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(60% 55% at 85% 0%, rgb(var(--brand-500) / .13), transparent 70%)' }} />
+        <div className="relative max-w-[1240px] mx-auto px-4 sm:px-6 pt-14 sm:pt-16 pb-10">
+          <div className="font-mono text-[12px] tracking-[0.16em] text-white/55 flex items-center gap-3">
+            <span className="w-6 h-px bg-white/40" />CLINICAL MEMORY FOR AI AGENTS · BUILT ON RELATE
+          </div>
+          <h1 className="font-display font-semibold tracking-[-0.04em] leading-[0.95] text-[44px] sm:text-[68px] lg:text-[84px] mt-5 max-w-[1000px]">
+            Know when an AI decision has gone <span className="text-brand-400">stale.</span>
+          </h1>
+          <div className="mt-7 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <p className="max-w-[560px] text-[16px] sm:text-[17px] leading-relaxed text-white/65">
+              Agents read cited patient context from one temporal graph. When a fact changes, every decision built on it is flagged,
+              blocked from approval and re-run.
+            </p>
+            <div className="flex gap-3 flex-wrap">
+              <Link to="/app" className="btn-mono bg-white text-night hover:bg-white/90">LAUNCH THE CONSOLE <span className="w-8 h-8 rounded bg-night text-white grid place-items-center"><ArrowRight size={16} /></span></Link>
+              <a href="#platform" className="btn-mono text-white hover:bg-white/5">HOW IT WORKS</a>
+            </div>
+          </div>
+          <div className="mt-10"><HeroLedger /></div>
         </div>
       </section>
 
-      <section id="platform" className="max-w-[1100px] mx-auto px-4 sm:px-6 pb-20">
+      <section id="platform" className="max-w-[1100px] mx-auto px-4 sm:px-6 py-20">
         <div className="relative h-[380px] rounded-xl border border-white/10 bg-gradient-to-b from-night-2 to-night overflow-hidden">
           <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 1100 380" preserveAspectRatio="none">
             <path d="M-20 60 C 200 40, 260 320, 60 400" stroke="#D63A47" strokeOpacity=".35" fill="none" />
