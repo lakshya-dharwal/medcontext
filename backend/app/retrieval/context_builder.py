@@ -8,7 +8,7 @@ from typing import Optional
 
 from app.decisions.dependencies import list_decisions
 from app.graph.repository import Repository, new_id, now_iso
-from app.graph.schema import DOMAIN_RESOURCES, DOMAINS
+from app.graph.schema import DOMAIN_RESOURCES, DOMAINS, PATIENT_FACT_RELS
 from app.memory.temporal import facts_for_patient, is_active
 from app.models.schemas import ContextPackage, ContextRequest
 
@@ -109,7 +109,7 @@ def build_context(graph, req: ContextRequest) -> ContextPackage:
     pkg.retrieval_latency_ms = round((time.perf_counter() - t0) * 1000, 2)
     pkg.token_estimate = _tokens(pkg.model_dump(exclude={"retrieval_latency_ms"}))
     # Baseline: what an agent would read if it pulled the whole raw chart every time.
-    raws = graph.run("""MATCH (f:ClinicalFact {patient_id:$pid})-[:DERIVED_FROM]->(s:SourceRecord)
+    raws = graph.run(f"""MATCH (:Patient {{id:$pid}})-[:{PATIENT_FACT_RELS}]->(:ClinicalFact)-[:DERIVED_FROM]->(s:SourceRecord)
                          RETURN s.raw_json AS r""", {"pid": req.patient_id})
     pkg.full_chart_token_estimate = max(1, sum(len(r["r"] or "") for r in raws) // 4)
     METRICS.record(pkg.retrieval_latency_ms, pkg.token_estimate, pkg.full_chart_token_estimate)

@@ -1,6 +1,8 @@
 """Patient subgraph shaped for the React Flow explorer."""
 from __future__ import annotations
 
+from app.graph.schema import PATIENT_FACT_RELS
+
 
 def patient_graph(graph, pid: str, include_history: bool = False) -> dict:
     nodes, edges = [], []
@@ -25,12 +27,12 @@ def patient_graph(graph, pid: str, include_history: bool = False) -> dict:
         nodes.append({"id": f["id"], "type": f["type"], "label": f["label"], "data": f})
         edges.append({"source": pid, "target": f["id"], "type": f["rel"]})
     for r in graph.run(
-        """MATCH (f:ClinicalFact {patient_id:$id})-[r:RECORDED_DURING|SUPERSEDES]->(t:ClinicalFact)
+        f"""MATCH (:Patient {{id:$id}})-[:{PATIENT_FACT_RELS}]->(f:ClinicalFact)-[r:RECORDED_DURING|SUPERSEDES]->(t:ClinicalFact)
            RETURN f.id AS s, t.id AS t, type(r) AS type""", {"id": pid}):
         if r["s"] in fact_ids and r["t"] in fact_ids:
             edges.append({"source": r["s"], "target": r["t"], "type": r["type"]})
     meds = graph.run(
-        """MATCH (f:ClinicalFact {patient_id:$id})-[:REFERS_TO]->(m:Medication)
+        f"""MATCH (:Patient {{id:$id}})-[:{PATIENT_FACT_RELS}]->(f:ClinicalFact)-[:REFERS_TO]->(m:Medication)
            RETURN DISTINCT f.id AS f, m.code AS code, m.display AS display""", {"id": pid})
     seen = set()
     for m in meds:

@@ -43,12 +43,12 @@ def invalidate_for_change(graph, change: dict) -> list[str]:
 def freshness(graph, decision: dict) -> dict:
     """Has anything in the decision's watched scopes changed since its context revision?"""
     changes = graph.run(
-        """MATCH (c:ChangeEvent {patient_id:$pid})
-           WHERE c.domain IN $doms AND c.revision > $rev
-           RETURN c.id AS id, c.summary AS summary, c.revision AS revision, c.at AS at
-           ORDER BY c.revision""",
-        {"pid": decision["patient_id"], "doms": decision.get("watch_domains") or [],
-         "rev": decision.get("context_revision") or 0},
+        """MATCH (:Decision {id:$did})-[:WATCHES]->(s:DependencyScope)
+           MATCH (c:ChangeEvent {patient_id:s.patient_id, domain:s.domain})
+           WHERE c.revision > $rev
+           RETURN DISTINCT c.id AS id, c.summary AS summary, c.revision AS revision, c.at AS at
+           ORDER BY revision""",
+        {"did": decision["id"], "rev": decision.get("context_revision") or 0},
     )
     return {"fresh": not changes and decision["status"] != "STALE", "changes_since_context": changes,
             "status": decision["status"], "context_revision": decision.get("context_revision")}

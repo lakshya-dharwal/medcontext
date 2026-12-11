@@ -10,6 +10,7 @@ from __future__ import annotations
 import time
 from typing import Optional
 
+from app.graph.schema import PATIENT_FACT_RELS
 from app.retrieval.embeddings import DIM, embed
 
 LIVE = ["DRAFT", "PENDING_REVIEW", "STALE", "APPROVED"]
@@ -17,9 +18,9 @@ LIVE = ["DRAFT", "PENDING_REVIEW", "STALE", "APPROVED"]
 QUERY = """
 CALL db.index.vector.queryNodes('fact_embedding', $candidates, vector($q, $dim, FLOAT32))
 YIELD node AS f, score
-WHERE f.superseded_at IS NULL AND ($pid IS NULL OR f.patient_id = $pid)
-WITH f, score ORDER BY score DESC LIMIT $k
-MATCH (p:Patient {id: f.patient_id})
+MATCH (p:Patient)-[:%s]->(f)
+WHERE f.superseded_at IS NULL AND ($pid IS NULL OR p.id = $pid)
+WITH f, score, p ORDER BY score DESC LIMIT $k
 OPTIONAL MATCH (f)-[:DERIVED_FROM]->(src:SourceRecord)
 OPTIONAL MATCH (used:Decision)-[:DEPENDS_ON]->(f) WHERE used.status IN $live
 WITH f, score, p, src, collect(DISTINCT {id: used.id, agent_id: used.agent_id, status: used.status}) AS used_by
@@ -31,7 +32,7 @@ RETURN f.id AS id, f.patient_id AS patient_id, p.name AS patient_name, f.label A
        src.source_system AS source_system, src.id AS source_id,
        used_by, collect(DISTINCT {id: w.id, agent_id: w.agent_id, status: w.status}) AS watched_by
 ORDER BY score DESC
-"""
+""" % PATIENT_FACT_RELS
 
 
 def search(graph, q: str, *, patient_id: Optional[str] = None, k: int = 8) -> dict:

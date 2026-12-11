@@ -27,6 +27,9 @@ RESOURCE_MAP: dict[str, tuple[str, str, str]] = {
 
 DOMAINS = sorted({d for _, _, d in RESOURCE_MAP.values()})
 
+# Every Patient -> ClinicalFact relationship type, for patterns like (p)-[:HAS_A|HAS_B]->(f).
+PATIENT_FACT_RELS = "|".join(sorted({rel for _, rel, _ in RESOURCE_MAP.values()}))
+
 # Domain -> FHIR resource types that feed it (used by dependency scopes)
 DOMAIN_RESOURCES: dict[str, list[str]] = {}
 for rtype, (_, _, dom) in RESOURCE_MAP.items():

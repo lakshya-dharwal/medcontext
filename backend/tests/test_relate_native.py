@@ -64,6 +64,18 @@ def test_blocked_approval_still_persists_stale(client, monkeypatch):
     assert client.get(f"/v1/decisions/{med['id']}").json()["status"] == "STALE"
 
 
+def test_freshness_follows_watches_edges(client, monkeypatch):
+    """The decision's WATCHES edges, not a copied list on the node, decide what it watches."""
+    g = _graph(client)
+    med = _dec(client, "medication_review", "pt-maria")
+    g.run("MATCH (d:Decision {id:$id}) SET d.watch_domains = []", {"id": med["id"]})
+    sc = next(s for s in SCENARIOS if s["id"] == "new-penicillin-allergy")
+    monkeypatch.setattr("app.services.ingest.invalidate_for_change", lambda *a, **k: [])
+    ingest_fhir(g, _bundle(sc), source_system=sc["source_system"])
+    fr = client.get(f"/v1/decisions/{med['id']}/freshness").json()
+    assert fr["fresh"] is False
+    assert [c["summary"] for c in fr["changes_since_context"]] == ["added AllergyIntolerance: Penicillin allergy"]
+
 def test_concurrent_approvals_only_one_wins(client):
     g = _graph(client)
     dec = _dec(client, "medication_review", "pt-priya")
