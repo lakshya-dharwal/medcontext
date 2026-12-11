@@ -137,6 +137,7 @@ API docs are at http://localhost:8000/docs. Other entry points:
 
 ```bash
 cd backend && .venv/bin/python -m pytest   # backend tests (in-memory graph)
+cd frontend && pnpm test                    # frontend tests (Vitest)
 backend/.venv/bin/python benchmarks/run.py # evaluation suite
 python -m mcp_server                       # MCP server (stdio); needs the API running
 ```
