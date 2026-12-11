@@ -199,7 +199,7 @@ against fresh in-memory graphs. On an Apple Silicon laptop with 6 patients and a
 |---|---|
 | Scripted checks | 12 / 12 pass |
 | Invalidation precision / recall (4 scripted change scenarios) | 1.00 / 1.00 |
-| Context retrieval p50 / p95 | ~2–3 ms / ~4 ms |
+| Context retrieval p50 / p95 | ~1.5 ms / ~1.9 ms |
 | Context package size vs. raw FHIR chart | ~19% of tokens |
 
 These are scripted scenarios we designed, not a clinical validation, and numbers vary by machine. The
