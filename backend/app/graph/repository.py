@@ -6,7 +6,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Optional
 
-from app.graph.schema import RESOURCE_MAP
+from app.graph.schema import PATIENT_FACT_RELS, RESOURCE_MAP
 from app.retrieval.embeddings import DIM, embed, fact_text
 
 FACT_FIELDS = [
@@ -73,10 +73,10 @@ class Repository:
 
     def list_patients(self, q: Optional[str] = None) -> list[dict]:
         rows = self.g.run(
-            """MATCH (p:Patient)
-               OPTIONAL MATCH (f:ClinicalFact {patient_id: p.id}) WHERE f.superseded_at IS NULL
+            f"""MATCH (p:Patient)
+               OPTIONAL MATCH (p)-[:{PATIENT_FACT_RELS}]->(f:ClinicalFact) WHERE f.superseded_at IS NULL
                WITH p, count(f) AS facts
-               OPTIONAL MATCH (d:Decision {patient_id: p.id})
+               OPTIONAL MATCH (d:Decision {{patient_id: p.id}})
                WITH p, facts, collect(d.status) AS statuses
                RETURN p.id AS id, p.name AS name, p.gender AS gender, p.birth_date AS birth_date,
                       p.mrn AS mrn, facts, statuses

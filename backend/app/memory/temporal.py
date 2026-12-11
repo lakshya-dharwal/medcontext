@@ -13,12 +13,13 @@ from __future__ import annotations
 from typing import Optional
 
 from app.graph.repository import fact_return
+from app.graph.schema import PATIENT_FACT_RELS
 
 
 def facts_for_patient(graph, patient_id: str, *, domains: Optional[list[str]] = None,
                       as_of: Optional[str] = None, known_at: Optional[str] = None,
                       include_history: bool = False) -> list[dict]:
-    where = ["f.patient_id = $pid"]
+    where: list[str] = []
     params: dict = {"pid": patient_id}
     if domains:
         where.append("f.domain IN $domains")
@@ -31,7 +32,8 @@ def facts_for_patient(graph, patient_id: str, *, domains: Optional[list[str]] = 
     if as_of:
         where.append("(f.valid_from IS NULL OR f.valid_from <= $asof) AND (f.valid_to IS NULL OR f.valid_to > $asof)")
         params["asof"] = as_of
-    q = f"""MATCH (f:ClinicalFact) WHERE {' AND '.join(where)}
+    cond = f"WHERE {' AND '.join(where)}" if where else ""
+    q = f"""MATCH (:Patient {{id:$pid}})-[:{PATIENT_FACT_RELS}]->(f:ClinicalFact) {cond}
             RETURN {fact_return()} ORDER BY f.domain, f.effective_at DESC"""
     return graph.run(q, params)
 
